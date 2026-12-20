@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-canvas: #F5F3EE;
+    --surface: #FFFFFF;
+    --text-primary: #0F0F0F;
+    --text-secondary: #55554F;
+    --border-color: #0F0F0F;
+    --primary: #C8F53C;
+    --emerald: #10b981;
+    --orange: #FFD3C2;
+  }
+
+  body {
+    background-color: #F5F3EE;
+    color: #0F0F0F;
+    font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Zero gradients rule — crisp Cream & Lime Neo-Brutalist UI */
+  *, *::before, *::after {
+    background-image: none !important;
+  }
+
+  /* Tabular numbers for all monetary figures */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F5F3EE;
+}
+::-webkit-scrollbar-thumb {
+  background: #CFC7B4;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8A877D;
+}

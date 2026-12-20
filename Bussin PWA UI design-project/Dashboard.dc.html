@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<title>Bussin business dashboard</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F0F0F}a:hover{color:#4B4B46}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height:900px;background:#F5F3EE;color:#0F0F0F;font-family:Inter,system-ui,sans-serif;display:flex;flex-wrap:wrap">
+
+<aside style="flex:1 1 240px;min-width:220px;box-sizing:border-box;padding:24px 16px;background:#FFFFFF;border-right:1.5px solid #0F0F0F;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:center;gap:4px;padding:0 12px 18px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:26px;letter-spacing:-0.04em">bussin<span style="width:9px;height:9px;border-radius:50%;background:#C8F53C;border:2px solid #0F0F0F;margin-top:8px"></span></div>
+<a href="#" style="display:flex;align-items:center;height:44px;padding:0 14px;border-radius:22px;background:#C8F53C;border:1.5px solid #0F0F0F;font-size:15px;font-weight:600;text-decoration:none">Overview</a>
+<a href="Business.dc.html" style="display:flex;align-items:center;height:44px;padding:0 14px;font-size:15px;font-weight:500;text-decoration:none">My website</a>
+<a href="#" style="display:flex;align-items:center;height:44px;padding:0 14px;font-size:15px;font-weight:500;text-decoration:none">Enquiries</a>
+<a href="#" style="display:flex;align-items:center;height:44px;padding:0 14px;font-size:15px;font-weight:500;text-decoration:none">Customers</a>
+<a href="#" style="display:flex;align-items:center;height:44px;padding:0 14px;font-size:15px;font-weight:500;text-decoration:none">Offers</a>
+<a href="#" style="display:flex;align-items:center;height:44px;padding:0 14px;font-size:15px;font-weight:500;text-decoration:none">Settings</a>
+</aside>
+
+<main style="flex:999 1 640px;min-width:0;box-sizing:border-box;padding:32px;display:flex;flex-direction:column;gap:24px">
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
+<div>
+<h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(28px,3vw,36px);letter-spacing:-0.035em">Your site is live</h1>
+<div style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px;color:#3B3B37"><span style="width:10px;height:10px;border-radius:50%;background:#C8F53C;border:1.5px solid #0F0F0F"></span>bussin.app/[YOUR-NAME]</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<a href="Business.dc.html" style="display:flex;align-items:center;height:48px;padding:0 22px;border-radius:24px;border:1.5px solid #0F0F0F;background:#FFFFFF;font-size:15px;font-weight:600;text-decoration:none">View site</a>
+<button style="height:48px;padding:0 22px;border-radius:24px;border:1.5px solid #0F0F0F;background:#C8F53C;font-size:15px;font-weight:600;color:#0F0F0F">Edit site</button>
+</div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px">
+<div style="padding:20px;border-radius:22px;background:#C8F53C;border:1.5px solid #0F0F0F"><div style="font-size:14px;font-weight:600">Site visits</div><div style="margin-top:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:44px;letter-spacing:-0.04em;line-height:1">0</div><div style="margin-top:6px;font-size:13px;color:#3B3B37">This week</div></div>
+<div style="padding:20px;border-radius:22px;background:#FFFFFF;border:1.5px solid #0F0F0F"><div style="font-size:14px;font-weight:600">Calls</div><div style="margin-top:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:44px;letter-spacing:-0.04em;line-height:1">0</div><div style="margin-top:6px;font-size:13px;color:#55554F">This week</div></div>
+<div style="padding:20px;border-radius:22px;background:#FFFFFF;border:1.5px solid #0F0F0F"><div style="font-size:14px;font-weight:600">Messages</div><div style="margin-top:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:44px;letter-spacing:-0.04em;line-height:1">0</div><div style="margin-top:6px;font-size:13px;color:#55554F">This week</div></div>
+<div style="padding:20px;border-radius:22px;background:#FFFFFF;border:1.5px solid #0F0F0F"><div style="font-size:14px;font-weight:600">Saves</div><div style="margin-top:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:44px;letter-spacing:-0.04em;line-height:1">0</div><div style="margin-top:6px;font-size:13px;color:#55554F">This week</div></div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+
+<section style="flex:2 1 380px;min-width:0;border-radius:22px;background:#FFFFFF;border:1.5px solid #0F0F0F">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1.5px solid #0F0F0F"><h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.02em">Recent enquiries</h2><a href="#" style="font-size:14px;font-weight:600">See all</a></div>
+<div style="display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1.5px solid #E4E1D8"><div style="flex:none;width:44px;height:44px;border-radius:50%;background:#D9D2FF;display:flex;align-items:center;justify-content:center;font-weight:700">A</div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">[Customer name]</div><div style="font-size:13px;color:#55554F">Asked about timings</div></div><span style="flex:none;height:28px;padding:0 12px;border-radius:14px;background:#C8F53C;border:1.5px solid #0F0F0F;font-size:12px;font-weight:600;display:flex;align-items:center">New</span></div>
+<div style="display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1.5px solid #E4E1D8"><div style="flex:none;width:44px;height:44px;border-radius:50%;background:#FFD3C2;display:flex;align-items:center;justify-content:center;font-weight:700">R</div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">[Customer name]</div><div style="font-size:13px;color:#55554F">Wants to book a slot</div></div><span style="flex:none;height:28px;padding:0 12px;border-radius:14px;background:#C8F53C;border:1.5px solid #0F0F0F;font-size:12px;font-weight:600;display:flex;align-items:center">New</span></div>
+<div style="display:flex;align-items:center;gap:14px;padding:14px 20px"><div style="flex:none;width:44px;height:44px;border-radius:50%;background:#F5F3EE;border:1.5px solid #0F0F0F;display:flex;align-items:center;justify-content:center;font-weight:700">S</div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">[Customer name]</div><div style="font-size:13px;color:#55554F">Asked for directions</div></div><span style="flex:none;font-size:13px;color:#55554F">Replied</span></div>
+</section>
+
+<section style="flex:1 1 280px;min-width:0;border-radius:22px;background:#0F0F0F;color:#F5F3EE;padding:22px">
+<h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.02em">Finish your page</h2>
+<p style="margin:6px 0 16px;font-size:14px;line-height:1.45;color:#CFCDC6">Businesses with hours, photos and a phone number get found more.</p>
+<div style="display:flex;flex-direction:column;gap:10px">
+<a href="#" style="display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 16px;border-radius:24px;background:#C8F53C;color:#0F0F0F;font-size:15px;font-weight:600;text-decoration:none">Add opening hours<span aria-hidden="true">+</span></a>
+<a href="#" style="display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 16px;border-radius:24px;border:1.5px solid #F5F3EE;color:#F5F3EE;font-size:15px;font-weight:600;text-decoration:none">Add photos<span aria-hidden="true">+</span></a>
+<a href="#" style="display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 16px;border-radius:24px;border:1.5px solid #F5F3EE;color:#F5F3EE;font-size:15px;font-weight:600;text-decoration:none">Add WhatsApp number<span aria-hidden="true">+</span></a>
+</div>
+</section>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

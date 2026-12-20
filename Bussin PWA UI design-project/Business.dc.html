@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bussin business page</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F0F0F}a:hover{color:#4B4B46}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F5F3EE;color:#0F0F0F;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden">
+
+<div style="flex:1;min-height:0;overflow-y:auto;padding:20px 20px 0;display:flex;flex-direction:column;gap:16px">
+
+<div style="display:flex;align-items:center;justify-content:space-between">
+<a href="Main.dc.html" aria-label="Back to home" style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1.5px solid #0F0F0F;background:#FFFFFF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<button aria-label="Share Chai Corner" style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1.5px solid #0F0F0F;background:#FFFFFF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"></path></svg></button>
+</div>
+
+<div style="position:relative;height:190px;border-radius:24px;border:1.5px solid #0F0F0F;overflow:hidden"><div data-picture-slot="" style="position:absolute;inset:0;background:#C8F53C;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600">Cover photo</div><span style="position:absolute;right:14px;bottom:14px;height:32px;padding:0 14px;border-radius:16px;background:#0F0F0F;color:#C8F53C;font-size:13px;font-weight:600;display:flex;align-items:center">Open now</span></div>
+
+<div>
+<h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:30px;line-height:1.1;letter-spacing:-0.03em">Chai Corner</h1>
+<div style="font-size:14px;color:#55554F;margin-top:4px">Cafe · Tea · Snacks</div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<button style="height:52px;border-radius:26px;border:1.5px solid #0F0F0F;background:#0F0F0F;color:#C8F53C;font-size:14px;font-weight:600">Call</button>
+<button style="height:52px;border-radius:26px;border:1.5px solid #0F0F0F;background:#FFFFFF;color:#0F0F0F;font-size:14px;font-weight:600">Directions</button>
+<button style="height:52px;border-radius:26px;border:1.5px solid #0F0F0F;background:#FFFFFF;color:#0F0F0F;font-size:14px;font-weight:600">Save</button>
+</div>
+
+<div style="display:flex;flex-direction:column;border-radius:20px;background:#FFFFFF;border:1.5px solid #0F0F0F">
+<div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1.5px solid #E4E1D8">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+<div style="flex:1"><div style="font-weight:600;font-size:15px">Today</div><div style="font-size:13px;color:#55554F">[YOUR HOURS]</div></div>
+</div>
+<div style="display:flex;align-items:center;gap:12px;padding:14px 16px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+<div style="flex:1"><div style="font-weight:600;font-size:15px">Address</div><div style="font-size:13px;color:#55554F">[YOUR ADDRESS]</div></div>
+</div>
+</div>
+
+<div>
+<h2 style="margin:0 0 6px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px;letter-spacing:-0.02em">About</h2>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#3B3B37">[YOUR BUSINESS DESCRIPTION: one or two lines about what makes this place worth a visit.]</p>
+</div>
+
+<div>
+<h2 style="margin:0 0 8px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px;letter-spacing:-0.02em">Gallery</h2>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<div data-picture-slot="" style="width:100%;aspect-ratio:1/1;border-radius:16px;background:#D9D2FF;border:1.5px solid #0F0F0F;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">Photo</div>
+<div data-picture-slot="" style="width:100%;aspect-ratio:1/1;border-radius:16px;background:#FFD3C2;border:1.5px solid #0F0F0F;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">Photo</div>
+<div data-picture-slot="" style="width:100%;aspect-ratio:1/1;border-radius:16px;background:#C8F53C;border:1.5px solid #0F0F0F;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">Photo</div>
+</div>
+</div>
+
+<div style="height:2px"></div>
+</div>
+
+<div style="flex:none;box-sizing:border-box;padding:12px 20px 20px;background:#FFFFFF;border-top:1.5px solid #0F0F0F">
+<button style="width:100%;height:56px;border-radius:28px;border:1.5px solid #0F0F0F;background:#C8F53C;color:#0F0F0F;font-size:16px;font-weight:600">Message on WhatsApp</button>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

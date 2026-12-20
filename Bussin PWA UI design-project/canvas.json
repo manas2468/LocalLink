@@ -1,0 +1,181 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Home (mobile)",
+      "is_interactive": true
+    },
+    {
+      "file": "Business.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Business page (mobile)",
+      "is_interactive": true
+    },
+    {
+      "file": "Web.dc.html",
+      "x": 0,
+      "y": 964,
+      "w": 1280,
+      "h": 1900,
+      "title": "Landing (laptop)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Builder.dc.html",
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Create your website (mobile)",
+      "is_interactive": true
+    },
+    {
+      "file": "Customer.dc.html",
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Customer dashboard (mobile)",
+      "is_interactive": true
+    },
+    {
+      "file": "Dashboard.dc.html",
+      "x": 1360,
+      "y": 964,
+      "w": 1280,
+      "h": 900,
+      "title": "Business dashboard (laptop)",
+      "expand": "fill"
+    },
+    {
+      "file": "Explore.dc.html",
+      "x": 0,
+      "y": 2984,
+      "w": 1280,
+      "h": 1300,
+      "title": "Explore (laptop)",
+      "expand": "fill"
+    },
+    {
+      "file": "Site.dc.html",
+      "x": 1360,
+      "y": 2984,
+      "w": 1280,
+      "h": 1650,
+      "title": "Business website (laptop)",
+      "expand": "fill"
+    },
+    {
+      "file": "LandingMobile.dc.html",
+      "x": 0,
+      "y": 4850,
+      "w": 390,
+      "h": 3600,
+      "title": "Landing (mobile)",
+      "expand": "fill"
+    },
+    {
+      "file": "DashboardMobile.dc.html",
+      "x": 470,
+      "y": 4850,
+      "w": 390,
+      "h": 2100,
+      "title": "Business dashboard (mobile)",
+      "expand": "fill"
+    },
+    {
+      "file": "SiteMobile.dc.html",
+      "x": 940,
+      "y": 4850,
+      "w": 390,
+      "h": 2400,
+      "title": "Business website (mobile)",
+      "expand": "fill"
+    },
+    {
+      "file": "Templates.dc.html",
+      "x": 2720,
+      "y": 964,
+      "w": 1280,
+      "h": 1250,
+      "title": "Choose your style (laptop)",
+      "expand": "fill"
+    },
+    {
+      "file": "GlassHome.dc.html",
+      "x": 4100,
+      "y": 0,
+      "w": 1280,
+      "h": 2650,
+      "title": "Glass home (laptop)",
+      "expand": "fill"
+    },
+    {
+      "file": "GlassOwner.dc.html",
+      "x": 4100,
+      "y": 2770,
+      "w": 1280,
+      "h": 1050,
+      "title": "Glass owner console (laptop)",
+      "expand": "fill"
+    },
+    {
+      "file": "GlassShop.dc.html",
+      "x": 4100,
+      "y": 3940,
+      "w": 1280,
+      "h": 1050,
+      "title": "Glass shopkeeper (laptop)",
+      "expand": "fill"
+    },
+    {
+      "file": "GlassCustomer.dc.html",
+      "x": 4100,
+      "y": 5110,
+      "w": 1280,
+      "h": 1150,
+      "title": "Glass customer (laptop)",
+      "expand": "fill"
+    },
+    {
+      "file": "GlassHomeMobile.dc.html",
+      "x": 5460,
+      "y": 0,
+      "w": 390,
+      "h": 4500,
+      "title": "Glass home (mobile)",
+      "expand": "fill"
+    },
+    {
+      "file": "GlassCustomerMobile.dc.html",
+      "x": 5930,
+      "y": 0,
+      "w": 390,
+      "h": 2400,
+      "title": "Glass customer (mobile)",
+      "expand": "fill"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "t1",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 1840,
+      "text": "bussin: local business PWA",
+      "kind": "title1"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}
