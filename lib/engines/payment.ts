@@ -45,7 +45,7 @@ export function verifyRazorpaySignature(
  * Generate Merchant UPI Deep Link (e.g. for tiny businesses with no gateway)
  */
 export function generateUPIDeepLink(params: {
-  vpa: string; // e.g. "aurastudio@okhdfcbank"
+  vpa: string; // e.g. "merchant@okhdfcbank"
   merchantName: string;
   amountMinorUnits: number;
   orderId: string;

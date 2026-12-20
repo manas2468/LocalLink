@@ -312,7 +312,7 @@ export default function IdentityPage() {
           </label>
           <input
             type="text"
-            placeholder="e.g. podcast recording studio with coffee bar or dental clinic"
+            placeholder="e.g. bakery, clothing boutique, salon, or electronics repair"
             value={descriptionQuery}
             onChange={(e) => setDescriptionQuery(e.target.value)}
             className="w-full min-h-[42px] px-4 bg-[#F5F3EE] border-[1.5px] border-[#0F0F0F]/25 rounded-full text-xs font-semibold text-[#0F0F0F] placeholder:text-[#8E8C84] outline-none focus:border-[#0F0F0F] focus:bg-white"

@@ -109,9 +109,9 @@ export default function AdminLivePage() {
 
   // Add & edit item forms
   const [newServiceName, setNewServiceName] = useState('');
-  const [newServiceRate, setNewServiceRate] = useState('499');
+  const [newServiceRate, setNewServiceRate] = useState('');
   const [newProductName, setNewProductName] = useState('');
-  const [newProductPrice, setNewProductPrice] = useState('150');
+  const [newProductPrice, setNewProductPrice] = useState('');
   const [newProductCategory, setNewProductCategory] = useState('General');
   const [newProductDesc, setNewProductDesc] = useState('');
   const [newProductImageUrl, setNewProductImageUrl] = useState('');

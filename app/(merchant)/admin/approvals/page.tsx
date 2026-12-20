@@ -65,11 +65,11 @@ export default function AdminApprovalsPage() {
   // Quick submit form state
   const [newName, setNewName] = useState('');
   const [newSlug, setNewSlug] = useState('');
-  const [newCategory, setNewCategory] = useState('Salon / Hair & Grooming');
+  const [newCategory, setNewCategory] = useState('');
   const [newAddress, setNewAddress] = useState('');
-  const [newCity, setNewCity] = useState('Bengaluru');
-  const [newPhone, setNewPhone] = useState('+91 98765 99001');
-  const [newPrice, setNewPrice] = useState('From ₹399');
+  const [newCity, setNewCity] = useState('');
+  const [newPhone, setNewPhone] = useState('');
+  const [newPrice, setNewPrice] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const loadApprovals = useCallback(async () => {

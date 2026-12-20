@@ -30,46 +30,29 @@ export default function CatalogPage() {
   const router = useRouter();
   const store = useOnboardingStore();
 
-  const initialSpaces = useMemo(() => {
-    const fromPreset = (store.sampleItems || []).filter(
-      (i) => i.type === 'space' || i.type === 'service' || i.type === 'class' || i.type === 'rental'
-    );
-    if (fromPreset.length > 0) {
-      return fromPreset.map((item, idx) => ({
-        id: `space-${idx + 1}`,
-        name: item.name,
-        rate: item.price || 50000,
-        buffer: 15,
-        description: item.description || '',
-        imageUrl: '',
-      }));
-    }
-    return [];
-  }, [store.sampleItems]);
+  const initialSpaces: {
+    id: string;
+    name: string;
+    rate: number;
+    buffer: number;
+    description: string;
+    imageUrl: string;
+  }[] = [];
 
-  const initialProducts = useMemo(() => {
-    const fromPreset = (store.sampleItems || []).filter((i) => i.type === 'product');
-    if (fromPreset.length > 0) {
-      return fromPreset.map((item, idx) => ({
-        id: `prod-${idx + 1}`,
-        name: item.name,
-        price: item.price || 15000,
-        category: item.category || 'Featured',
-        description: item.description || '',
-      }));
-    }
-    return [];
-  }, [store.sampleItems]);
+  const initialProducts: {
+    id: string;
+    name: string;
+    price: number;
+    category: string;
+    description: string;
+  }[] = [];
 
-  const initialCategories = useMemo(() => {
-    const cats = Array.from(new Set(initialProducts.map((p) => p.category).filter(Boolean)));
-    return cats.length > 0 ? cats : ['Featured'];
-  }, [initialProducts]);
+  const initialCategories = ['General'];
 
   const [spaces, setSpaces] = useState(initialSpaces);
   const [categories, setCategories] = useState<string[]>(initialCategories);
   const [newCategoryInput, setNewCategoryInput] = useState('');
-  const [activeMenuCat, setActiveMenuCat] = useState<string>(initialCategories[0] || 'Featured');
+  const [activeMenuCat, setActiveMenuCat] = useState<string>(initialCategories[0] || 'General');
   const [products, setProducts] = useState(initialProducts);
 
   const [announcement, setAnnouncement] = useState('');
@@ -126,10 +109,10 @@ export default function CatalogPage() {
       ...spaces,
       {
         id: `space-${Date.now()}`,
-        name: 'New Service / Session',
-        rate: 45000,
+        name: '',
+        rate: 0,
         buffer: 15,
-        description: 'Custom bookable slot or service package.',
+        description: '',
         imageUrl: '',
       },
     ]);
@@ -140,13 +123,13 @@ export default function CatalogPage() {
   };
 
   const handleAddProduct = (targetCategory?: string) => {
-    const cat = targetCategory || activeMenuCat || categories[0] || 'Featured';
+    const cat = targetCategory || activeMenuCat || categories[0] || 'General';
     setProducts([
       ...products,
       {
         id: `prod-${Date.now()}`,
-        name: `New ${cat} Item`,
-        price: 12000,
+        name: '',
+        price: 0,
         category: cat,
         description: '',
       },
@@ -164,7 +147,8 @@ export default function CatalogPage() {
     try {
       store.setDepositPolicy(depositRequired, depositPercent);
 
-      const finalSpaces = hasScheduling ? spaces : [];
+      const finalSpaces = hasScheduling ? spaces.filter((s) => s.name.trim().length > 0) : [];
+      const finalProducts = products.filter((p) => p.name.trim().length > 0);
       const res = await fetch('/api/onboarding/publish', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -187,7 +171,7 @@ export default function CatalogPage() {
           moduleIds: store.selectedModuleIds,
           categories,
           spaces: finalSpaces,
-          products,
+          products: finalProducts,
           depositPolicy: { depositRequired, depositPercent },
           announcement,
         }),
@@ -386,6 +370,17 @@ export default function CatalogPage() {
 
           {/* Products List */}
           <div className="flex flex-col gap-3">
+            {products.length === 0 && (
+              <div className="p-5 bg-white border-[1.5px] border-dashed border-[#0F0F0F]/30 rounded-[24px] text-center flex flex-col items-center gap-2">
+                <p className="text-xs font-bold text-[#0F0F0F]">No items added yet</p>
+                <p className="text-[11px] text-[#5E5C56]">
+                  Upload a catalog/menu photo above to auto-import items, or tap below to add your own.
+                </p>
+                <Button type="button" size="sm" variant="primary" onClick={() => handleAddProduct(activeMenuCat)}>
+                  + Add Your First Item
+                </Button>
+              </div>
+            )}
             {products.map((prod, idx) => (
               <div
                 key={prod.id}
@@ -404,16 +399,14 @@ export default function CatalogPage() {
                     className="flex-1 text-xs font-bold text-[#0F0F0F] bg-[#F5F3EE] border-[1.5px] border-[#0F0F0F]/20 rounded-xl px-3 py-2 outline-none focus:border-[#0F0F0F]"
                   />
 
-                  {products.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveProduct(prod.id)}
-                      className="text-[#5E5C56] hover:text-red-600 p-1.5"
-                      title="Remove item"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveProduct(prod.id)}
+                    className="text-[#5E5C56] hover:text-red-600 p-1.5"
+                    title="Remove item"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
@@ -487,6 +480,17 @@ export default function CatalogPage() {
           </div>
 
           <div className="flex flex-col gap-3">
+            {spaces.length === 0 && (
+              <div className="p-5 bg-white border-[1.5px] border-dashed border-[#0F0F0F]/30 rounded-[24px] text-center flex flex-col items-center gap-2">
+                <p className="text-xs font-bold text-[#0F0F0F]">No bookable services or rooms added yet</p>
+                <p className="text-[11px] text-[#5E5C56]">
+                  Add only the real services or booking slots your business offers.
+                </p>
+                <Button type="button" size="sm" variant="primary" onClick={handleAddSpace}>
+                  + Add Service / Room
+                </Button>
+              </div>
+            )}
             {spaces.map((space, idx) => (
               <div
                 key={space.id}
@@ -539,16 +543,14 @@ export default function CatalogPage() {
                   </div>
                 </div>
 
-                {spaces.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveSpace(space.id)}
-                    className="self-end text-xs font-semibold text-red-600 hover:underline flex items-center gap-1"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>Remove</span>
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => handleRemoveSpace(space.id)}
+                  className="self-end text-xs font-semibold text-red-600 hover:underline flex items-center gap-1"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Remove</span>
+                </button>
               </div>
             ))}
           </div>

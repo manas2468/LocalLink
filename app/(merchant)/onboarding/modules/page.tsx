@@ -50,8 +50,9 @@ export default function ModulesPage() {
   const [customName, setCustomName] = useState('');
   const [customSingular, setCustomSingular] = useState('');
 
-  const currentPreset =
-    INDUSTRY_PRESETS.find((p) => p.id === store.presetId) || INDUSTRY_PRESETS[0];
+  const currentPreset = store.presetId
+    ? INDUSTRY_PRESETS.find((p) => p.id === store.presetId) || null
+    : null;
 
   const handleToggle = (moduleId: string) => {
     const isCurrentlyEnabled = store.selectedModuleIds.includes(moduleId);
@@ -142,9 +143,11 @@ export default function ModulesPage() {
             </div>
             <div>
               <div className="text-[10px] font-bold uppercase tracking-wider text-[#5E5C56]">
-                Active Preset
+                Business Type
               </div>
-              <div className="text-xs font-bold text-[#0F0F0F]">{currentPreset.label}</div>
+              <div className="text-xs font-bold text-[#0F0F0F]">
+                {currentPreset?.label || store.category || 'Custom Store'}
+              </div>
             </div>
           </div>
           <button
@@ -248,7 +251,7 @@ export default function ModulesPage() {
         <div className="flex flex-col gap-2.5">
           {moduleList.map((m) => {
             const isEnabled = store.selectedModuleIds.includes(m.id);
-            const isRecommended = currentPreset.modules.includes(m.id);
+            const isRecommended = currentPreset ? currentPreset.modules.includes(m.id) : false;
 
             return (
               <div
@@ -360,12 +363,12 @@ export default function ModulesPage() {
                 </div>
                 {store.selectedModuleIds.includes('bookings') && (
                   <div className="p-2 bg-[#D9D2FF] border border-[#0F0F0F] rounded-xl text-[#0F0F0F] font-semibold">
-                    🎙️ Studio Space / Room Booking Card &amp; Live Slot Picker
+                    📅 Service / Slot Booking Card &amp; Live Slot Picker
                   </div>
                 )}
                 {store.selectedModuleIds.includes('catalog') && (
                   <div className="p-2 bg-white rounded-xl border border-[#0F0F0F]/20 font-semibold text-[#0F0F0F]">
-                    ☕ Cafe Menu / Catalog Products Grid
+                    🛍️ Menu &amp; Catalog Products Grid
                   </div>
                 )}
                 {store.selectedModuleIds.includes('ordering') && (

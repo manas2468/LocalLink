@@ -12,19 +12,46 @@ import {
   StorageService,
   TenantService,
 } from '../types';
-import { initialDemoDatabase, DemoDatabaseState, AURA_STUDIO_ID } from './data';
+import { initialDemoDatabase, DemoDatabaseState } from './data';
 import { generateDaySlots } from '@/lib/engines/availability';
 import { buildOrderSnapshots } from '@/lib/engines/order';
 import { CartLineItem, Order, Product, Reservation, Resource, Tenant, TenantModule } from '@/types';
 import { MODULE_REGISTRY } from '@/lib/modules/registry';
 
+function createEmptyDemoDatabase(): DemoDatabaseState {
+  return {
+    tenants: [],
+    tenantModules: {},
+    resources: {},
+    products: {},
+    addons: {},
+    orders: {},
+    orderItems: {},
+    reservations: {},
+    reviews: {},
+    queueTokens: {},
+    loyaltyPrograms: {},
+    loyaltyCards: {},
+    collections: {},
+    pushSubscribersCount: {},
+    sentCampaignsCount: {},
+  };
+}
+
+function getInitialDbState(): DemoDatabaseState {
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === 'false') {
+    return createEmptyDemoDatabase();
+  }
+  return JSON.parse(JSON.stringify(initialDemoDatabase));
+}
+
 // Global singleton in-memory database across requests & Next.js HMR reloads
 const globalForDemo = globalThis as unknown as { __localLinkDemoDb?: DemoDatabaseState };
 let db: DemoDatabaseState =
-  globalForDemo.__localLinkDemoDb || (globalForDemo.__localLinkDemoDb = JSON.parse(JSON.stringify(initialDemoDatabase)));
+  globalForDemo.__localLinkDemoDb || (globalForDemo.__localLinkDemoDb = getInitialDbState());
 
 export function resetDemoDatabase() {
-  db = JSON.parse(JSON.stringify(initialDemoDatabase));
+  db = getInitialDbState();
   globalForDemo.__localLinkDemoDb = db;
 }
 

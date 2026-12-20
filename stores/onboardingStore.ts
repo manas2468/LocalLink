@@ -47,8 +47,6 @@ export interface OnboardingState {
   resetOnboarding: () => void;
 }
 
-const defaultPreset = INDUSTRY_PRESETS[0]; // Podcast Studio
-
 export const useOnboardingStore = create<OnboardingState>((set, get) => ({
   userId: null,
   email: '',
@@ -91,7 +89,7 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => ({
       presetId: preset.id,
       category: preset.label,
       selectedModuleIds: [...preset.modules],
-      sampleItems: [...preset.sampleItems],
+      sampleItems: [],
     }),
 
   toggleModule: (moduleId) => {

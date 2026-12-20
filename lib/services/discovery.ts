@@ -53,7 +53,6 @@ const CATEGORY_ICON_MAP: Record<string, string> = {
 };
 
 const DEFAULT_COORDS: Record<string, { lat: number; lng: number }> = {
-  aurastudio: { lat: 12.9719, lng: 77.6412 },
   drsmile: { lat: 12.9352, lng: 77.6941 },
   apexfitness: { lat: 12.9121, lng: 77.6446 },
   quickfix: { lat: 12.9345, lng: 77.6266 },

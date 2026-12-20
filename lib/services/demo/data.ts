@@ -1,6 +1,5 @@
 // ============================================================
-// LocalLink — Demo In-Memory Reactive Store (lib/services/demo/data.ts)
-// Initialized with Aura Studio + 4 Universal Demo Businesses.
+// Snap Shopp — In-Memory Test & Demo Fixture Database
 // ============================================================
 
 import {
@@ -37,78 +36,8 @@ export interface DemoDatabaseState {
   sentCampaignsCount: Record<string, number>;
 }
 
-export const AURA_STUDIO_ID = '11111111-1111-1111-1111-111111111111';
-
 export const initialDemoDatabase: DemoDatabaseState = {
   tenants: [
-    {
-      id: AURA_STUDIO_ID,
-      name: 'Aura Studio & Specialty Coffee',
-      slug: 'aurastudio',
-      preset_id: 'podcast_studio',
-      category: 'Podcast / Media Studio',
-      address: '42 Creative Row, Indiranagar',
-      city: 'Bengaluru',
-      country: 'IN',
-      phone: '+91 98765 43210',
-      whatsapp_number: '919876543210',
-      email: 'hello@aurastudio.in',
-      timezone: 'Asia/Kolkata',
-      currency: 'INR',
-      default_language: 'en',
-      languages: ['en'],
-      brand_color: '#4F46E5',
-      lat: 12.9719,
-      lng: 77.6412,
-      cover_url: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=800&auto=format&fit=crop',
-      category_key: 'studio',
-      price_starting: 'From ₹1,200 / hr',
-      min_price_inr: 1200,
-      rating: 4.9,
-      reviews_count: 312,
-      highlights: ['4K Camera Podcast Suites', 'Ethiopian Espresso & Cold Brew', 'Sound Engineer On-Duty'],
-      opening_hours: {
-        mon: [{ open: '09:00', close: '21:00' }],
-        tue: [{ open: '09:00', close: '21:00' }],
-        wed: [{ open: '09:00', close: '21:00' }],
-        thu: [{ open: '09:00', close: '21:00' }],
-        fri: [{ open: '09:00', close: '21:00' }],
-        sat: [{ open: '09:00', close: '22:00' }],
-        sun: [{ open: '10:00', close: '20:00' }],
-      },
-      terminology: {
-        customer: 'Creator',
-        booking: 'Session',
-        bookings: 'Studio Bookings',
-        resource: 'Studio Suite',
-        service: 'Recording',
-        staff: 'Sound Engineer',
-        order: 'Cafe Order',
-        item: 'Beverage / Equipment',
-        menu: 'Cafe Menu',
-        class: 'Workshop',
-        member: 'Studio Member',
-        enquiry: 'Custom Production',
-        appointment: 'Studio Session',
-        checkout_button: 'Pay 50% Deposit & Reserve',
-        book_cta: 'Book Suite',
-        order_cta: 'Add Coffee',
-        session: 'Session',
-      },
-      layout: ['announcements', 'bookables', 'catalog', 'reviews', 'contact'],
-      tax_settings: {
-        tax_id: '29AAAAA0000A1Z5',
-        tax_name: 'GST',
-        rate_percent: 5,
-        inclusive: true,
-      },
-      is_live: true,
-      is_published: true,
-      approval_status: 'approved',
-      approved_at: '2026-12-10T10:00:00.000Z',
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    },
     {
       id: '11111111-1111-1111-1111-111111111112',
       name: 'Dr. Smile Dental Clinic',
@@ -426,17 +355,6 @@ export const initialDemoDatabase: DemoDatabaseState = {
   ],
 
   tenantModules: {
-    [AURA_STUDIO_ID]: [
-      { id: 'tm-1', tenant_id: AURA_STUDIO_ID, module_id: 'bookings', enabled: true, config: { slot_duration_minutes: 60, buffer_minutes: 15, advance_days: 14 }, sort_order: 1 },
-      { id: 'tm-2', tenant_id: AURA_STUDIO_ID, module_id: 'catalog', enabled: true, config: {}, sort_order: 2 },
-      { id: 'tm-3', tenant_id: AURA_STUDIO_ID, module_id: 'ordering', enabled: true, config: { table_ordering: true, pickup: true }, sort_order: 3 },
-      { id: 'tm-4', tenant_id: AURA_STUDIO_ID, module_id: 'addons', enabled: true, config: {}, sort_order: 4 },
-      { id: 'tm-5', tenant_id: AURA_STUDIO_ID, module_id: 'payments', enabled: true, config: { deposit_required: true, deposit_percent: 50, mode: 'online_deposit' }, sort_order: 5 },
-      { id: 'tm-6', tenant_id: AURA_STUDIO_ID, module_id: 'loyalty', enabled: true, config: { required_punches: 5, reward: '1 Hour Free Recording' }, sort_order: 6 },
-      { id: 'tm-7', tenant_id: AURA_STUDIO_ID, module_id: 'reviews', enabled: true, config: {}, sort_order: 7 },
-      { id: 'tm-8', tenant_id: AURA_STUDIO_ID, module_id: 'push_campaigns', enabled: true, config: {}, sort_order: 8 },
-      { id: 'tm-9', tenant_id: AURA_STUDIO_ID, module_id: 'contact_chat', enabled: true, config: { whatsapp: '919876543210' }, sort_order: 9 },
-    ],
     '11111111-1111-1111-1111-111111111112': [
       { id: 'tm-dr-1', tenant_id: '11111111-1111-1111-1111-111111111112', module_id: 'bookings', enabled: true, config: {}, sort_order: 1 },
       { id: 'tm-dr-2', tenant_id: '11111111-1111-1111-1111-111111111112', module_id: 'catalog', enabled: true, config: {}, sort_order: 2 },
@@ -468,38 +386,6 @@ export const initialDemoDatabase: DemoDatabaseState = {
   },
 
   resources: {
-    [AURA_STUDIO_ID]: [
-      {
-        id: 'res-suite-a',
-        tenant_id: AURA_STUDIO_ID,
-        type: 'space',
-        name: 'Podcast Suite A (4K Multi-Cam)',
-        description: 'Acoustically isolated room with 4x Shure SM7B mics, 3x Sony 4K cameras, and Blackmagic live switcher.',
-        image_url: 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=800&auto=format&fit=crop',
-        rate: 4500, // $45.00/hr
-        rate_unit: 'hour',
-        buffer_minutes: 15,
-        capacity: 1,
-        status: 'active',
-        attributes: { mics: 4, cameras: 3 },
-        sort_order: 1,
-      },
-      {
-        id: 'res-suite-b',
-        tenant_id: AURA_STUDIO_ID,
-        type: 'space',
-        name: 'Podcast Suite B (Solo / Dual)',
-        description: 'Compact broadcast booth with dual Shure MV7 mics and Rodecaster Pro II for high quality fast edits.',
-        image_url: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=800&auto=format&fit=crop',
-        rate: 3500, // $35.00/hr
-        rate_unit: 'hour',
-        buffer_minutes: 15,
-        capacity: 1,
-        status: 'active',
-        attributes: { mics: 2, cameras: 1 },
-        sort_order: 2,
-      },
-    ],
     '11111111-1111-1111-1111-111111111112': [
       {
         id: 'res-dr-1',
@@ -588,47 +474,6 @@ export const initialDemoDatabase: DemoDatabaseState = {
   },
 
   products: {
-    [AURA_STUDIO_ID]: [
-      {
-        id: 'prod-espresso',
-        tenant_id: AURA_STUDIO_ID,
-        name: 'Single Origin Espresso',
-        description: 'Double shot of Ethiopian Yirgacheffe with floral jasmine and bergamot notes.',
-        price: 450, // $4.50
-        image_url: 'https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?w=400&auto=format&fit=crop',
-        category: 'Coffee',
-        stock_status: 'in_stock',
-        track_inventory: false,
-        stock_count: 99,
-        sort_order: 1,
-      },
-      {
-        id: 'prod-coldbrew',
-        tenant_id: AURA_STUDIO_ID,
-        name: 'Cold Brew Tonic',
-        description: '18-hour slow-steeped cold brew served over chilled citrus tonic with dehydrated orange peel.',
-        price: 600, // $6.00
-        image_url: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=400&auto=format&fit=crop',
-        category: 'Coffee',
-        stock_status: 'in_stock',
-        track_inventory: true,
-        stock_count: 24,
-        sort_order: 2,
-      },
-      {
-        id: 'prod-croissant',
-        tenant_id: AURA_STUDIO_ID,
-        name: 'Almond Croissant',
-        description: 'Flaky butter croissant filled with rich almond frangipane cream and toasted sliced almonds.',
-        price: 350, // $3.50
-        image_url: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=400&auto=format&fit=crop',
-        category: 'Bakery',
-        stock_status: 'in_stock',
-        track_inventory: true,
-        stock_count: 14,
-        sort_order: 3,
-      },
-    ],
     '11111111-1111-1111-1111-111111111113': [
       {
         id: 'prod-af-daypass',
@@ -659,190 +504,25 @@ export const initialDemoDatabase: DemoDatabaseState = {
     ],
   },
 
-  addons: {
-    [AURA_STUDIO_ID]: [
-      {
-        id: 'add-engineer',
-        tenant_id: AURA_STUDIO_ID,
-        name: 'Sound Engineer On-Duty',
-        price: 2500, // $25.00
-        applies_to: 'space',
-        description: 'Dedicated audio engineer live monitoring peaks, audio levels, and switching camera angles.',
-      },
-      {
-        id: 'add-reels',
-        tenant_id: AURA_STUDIO_ID,
-        name: '3 TikTok / Reels Vertical Edits',
-        price: 4000, // $40.00
-        applies_to: 'space',
-        description: 'Fast turnaround vertical 60s clips with auto captions and animated hooks.',
-      },
-    ],
-  },
+  addons: {},
 
-  orders: {
-    [AURA_STUDIO_ID]: [
-      {
-        id: 'demo-order-1',
-        tenant_id: AURA_STUDIO_ID,
-        customer_name: 'John Doe',
-        customer_phone: '+91 98765 00001',
-        status: 'accepted',
-        subtotal: 7450, // $74.50
-        deposit_due: 3725, // 50% = $37.25
-        deposit_paid: 3725,
-        total: 7450,
-        payment_status: 'partial',
-        table_label: 'Studio A',
-        note: 'Bringing guest for founder interview',
-        public_token: 'demo-order-1',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      },
-      {
-        id: 'demo-order-2',
-        tenant_id: AURA_STUDIO_ID,
-        customer_name: 'Sarah Connor',
-        customer_phone: '+91 98765 00002',
-        status: 'pending',
-        subtotal: 1200,
-        deposit_due: 1200,
-        deposit_paid: 1200,
-        total: 1200,
-        payment_status: 'paid',
-        table_label: 'Table 4',
-        note: '2x Cold Brew Tonic, extra ice',
-        public_token: 'demo-order-2',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      },
-    ],
-  },
+  orders: {},
 
-  orderItems: {
-    'demo-order-1': [
-      {
-        id: 'oi-1',
-        order_id: 'demo-order-1',
-        item_type: 'booking',
-        name_snapshot: 'Podcast Suite A (4K Multi-Cam) (1 hr)',
-        unit_price_snapshot: 4500,
-        quantity: 1,
-      },
-      {
-        id: 'oi-2',
-        order_id: 'demo-order-1',
-        item_type: 'addon',
-        name_snapshot: 'Sound Engineer On-Duty',
-        unit_price_snapshot: 2500,
-        quantity: 1,
-      },
-      {
-        id: 'oi-3',
-        order_id: 'demo-order-1',
-        item_type: 'product',
-        name_snapshot: 'Single Origin Espresso',
-        unit_price_snapshot: 450,
-        quantity: 1,
-      },
-    ],
-    'demo-order-2': [
-      {
-        id: 'oi-4',
-        order_id: 'demo-order-2',
-        item_type: 'product',
-        name_snapshot: 'Cold Brew Tonic',
-        unit_price_snapshot: 600,
-        quantity: 2,
-      },
-    ],
-  },
+  orderItems: {},
 
-  reservations: {
-    [AURA_STUDIO_ID]: [
-      {
-        id: 'res-1',
-        tenant_id: AURA_STUDIO_ID,
-        kind: 'booking',
-        resource_id: 'res-suite-a',
-        customer_name: 'John Doe',
-        customer_phone: '+91 98765 00001',
-        starts_at: `${new Date().toISOString().slice(0, 10)}T11:30:00.000Z`,
-        ends_at: `${new Date().toISOString().slice(0, 10)}T12:30:00.000Z`,
-        party_size: 2,
-        status: 'confirmed',
-        total: 7000,
-        deposit_paid: 3500,
-        access_pin: '4821',
-        order_id: 'demo-order-1',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      },
-    ],
-  },
+  reservations: {},
 
-  reviews: {
-    [AURA_STUDIO_ID]: [
-      {
-        id: 'rev-1',
-        tenant_id: AURA_STUDIO_ID,
-        customer_name: 'Kabir Verma',
-        rating: 5,
-        text: 'The 4K cameras and sound acoustic treatment in Suite A made our video podcast look top tier. Cold brew was delicious too!',
-        photo_urls: [],
-        status: 'published',
-        merchant_reply: 'Thanks Kabir! Glad the episode turned out stellar.',
-        created_at: new Date().toISOString(),
-      },
-      {
-        id: 'rev-2',
-        tenant_id: AURA_STUDIO_ID,
-        customer_name: 'Sneha Rao',
-        rating: 5,
-        text: 'Clean setup, zero hassle door pin unlock, engineer handled all mic levels seamlessly.',
-        photo_urls: [],
-        status: 'published',
-        created_at: new Date().toISOString(),
-      },
-    ],
-  },
+  reviews: {},
 
-  queueTokens: {
-    [AURA_STUDIO_ID]: [],
-  },
+  queueTokens: {},
 
-  loyaltyPrograms: {
-    [AURA_STUDIO_ID]: {
-      id: 'lp-1',
-      tenant_id: AURA_STUDIO_ID,
-      rule_text: 'Buy 5 Studio Hours, Get 1 Hour Free',
-      required_count: 5,
-      reward_text: '1 Free Studio Hour',
-    },
-  },
+  loyaltyPrograms: {},
 
-  loyaltyCards: {
-    [AURA_STUDIO_ID]: [
-      {
-        id: 'lc-1',
-        tenant_id: AURA_STUDIO_ID,
-        program_id: 'lp-1',
-        customer_phone: '+91 98765 00001',
-        punches: 3,
-        redeemed_count: 0,
-      },
-    ],
-  },
+  loyaltyCards: {},
 
-  collections: {
-    [AURA_STUDIO_ID]: [],
-  },
+  collections: {},
 
-  pushSubscribersCount: {
-    [AURA_STUDIO_ID]: 1240,
-  },
+  pushSubscribersCount: {},
 
-  sentCampaignsCount: {
-    [AURA_STUDIO_ID]: 8,
-  },
+  sentCampaignsCount: {},
 };

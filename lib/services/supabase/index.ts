@@ -129,6 +129,7 @@ export const supabaseTenantService: TenantService = {
       if (process.env.NEXT_PUBLIC_DEMO_MODE === 'false') return null;
       return demoTenantService.getTenantBySlug(slug);
     } catch {
+      if (process.env.NEXT_PUBLIC_DEMO_MODE === 'false') return null;
       return demoTenantService.getTenantBySlug(slug);
     }
   },
@@ -531,6 +532,13 @@ export async function listTenantsFromSource(options?: { includeUnapproved?: bool
       source: 'supabase',
     };
   } catch (err: any) {
+    if (!isDemo) {
+      return {
+        tenants: [],
+        source: 'supabase',
+        supabaseError: err?.message || 'Could not reach Supabase.',
+      };
+    }
     return {
       tenants: filterDemo(demoList),
       source: 'demo-fallback',
