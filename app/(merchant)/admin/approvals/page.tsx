@@ -185,18 +185,19 @@ export default function AdminApprovalsPage() {
 
   return (
     <div className="min-h-screen bg-[#F5F3EE] text-[#0F0F0F]">
-      <header className="sticky top-0 z-30 bg-[#0F0F0F] text-[#F5F3EE] border-b-[1.5px] border-[#0F0F0F] px-4 sm:px-6 h-14 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <SnapShoppLogo size="sm" dark />
-          <span className="px-3 py-1 rounded-full bg-[#C8F53C] text-[#0F0F0F] text-[10px] font-bold uppercase tracking-wider">
-            Platform Admin Console
+      <header className="sticky top-0 z-30 bg-[#0F0F0F] text-[#F5F3EE] border-b-[1.5px] border-[#0F0F0F] px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <SnapShoppLogo size="sm" dark className="shrink-0" />
+          <span className="px-2.5 py-1 rounded-full bg-[#C8F53C] text-[#0F0F0F] text-[10px] font-bold uppercase tracking-wider whitespace-nowrap shrink-0">
+            Admin
           </span>
         </div>
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#F5F3EE]/30 hover:border-[#C8F53C] text-xs font-semibold text-[#F5F3EE] hover:text-[#C8F53C] transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#F5F3EE]/30 hover:border-[#C8F53C] text-[11px] sm:text-xs font-semibold text-[#F5F3EE] hover:text-[#C8F53C] transition-colors shrink-0 whitespace-nowrap"
         >
-          <span>View Public Site</span>
+          <span className="hidden sm:inline">View Public Site</span>
+          <span className="sm:hidden">Site</span>
           <ExternalLink className="w-3 h-3" />
         </Link>
       </header>

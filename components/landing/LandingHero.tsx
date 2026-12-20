@@ -31,36 +31,36 @@ export function LandingHero({
   };
 
   return (
-    <section className="relative overflow-hidden bg-[#F5F3EE] border-b-[1.5px] border-[#0F0F0F] pt-10 pb-12 sm:pt-14 sm:pb-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-10">
+    <section className="relative overflow-hidden bg-[#F5F3EE] border-b-[1.5px] border-[#0F0F0F] pt-6 pb-8 sm:pt-14 sm:pb-16">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 flex flex-col gap-7 sm:gap-10">
         {/* Asymmetric Hero (Web.dc.html aesthetic) */}
-        <div className="flex flex-col lg:flex-row items-center gap-10 lg:gap-12">
+        <div className="flex flex-col lg:flex-row items-center gap-7 sm:gap-10 lg:gap-12">
           {/* Left Copy & Search */}
-          <div className="flex-1 min-w-0 flex flex-col items-start gap-5 w-full">
-            <span className="inline-flex items-center h-9 px-3.5 rounded-full border-[1.5px] border-[#0F0F0F] bg-white text-xs sm:text-sm font-semibold text-[#0F0F0F]">
+          <div className="flex-1 min-w-0 flex flex-col items-start gap-4 sm:gap-5 w-full">
+            <span className="inline-flex items-center h-8 sm:h-9 px-3 sm:px-3.5 rounded-full border-[1.5px] border-[#0F0F0F] bg-white text-[11px] sm:text-sm font-semibold text-[#0F0F0F]">
               Local, for everyone • 0% Commission
             </span>
 
-            <h1 className="font-display font-bold text-4xl sm:text-6xl text-[#0F0F0F] tracking-[-0.045em] leading-[1.02]">
+            <h1 className="font-display font-bold text-[2.1rem] sm:text-6xl text-[#0F0F0F] tracking-[-0.045em] leading-[1.04]">
               Your business. Your website. One tap.
             </h1>
 
-            <p className="text-base sm:text-lg text-[#3B3B37] leading-relaxed max-w-xl">
+            <p className="text-sm sm:text-lg text-[#3B3B37] leading-relaxed max-w-xl">
               Every local shop, salon, cafe, studio, and clinic gets its own installable website and AI dashboard on <b>Snap Shopp</b>. Customers discover, book, and pay directly in one place.
             </p>
 
             {/* Primary CTAs */}
-            <div className="flex flex-wrap gap-3 pt-1">
+            <div className="grid grid-cols-2 sm:flex gap-2.5 sm:gap-3 pt-1 w-full sm:w-auto">
               <Link
                 href="/auth/signup"
-                className="inline-flex items-center justify-center h-13 px-7 py-3.5 rounded-full bg-[#C8F53C] hover:bg-[#b8e62c] border-[1.5px] border-[#0F0F0F] text-[#0F0F0F] font-semibold text-sm sm:text-base transition-all active:scale-[0.98]"
+                className="inline-flex items-center justify-center px-3 sm:px-7 py-3 sm:py-3.5 rounded-full bg-[#C8F53C] hover:bg-[#b8e62c] border-[1.5px] border-[#0F0F0F] text-[#0F0F0F] font-bold text-xs sm:text-base transition-all active:scale-[0.98] text-center whitespace-nowrap"
               >
                 Create my website
               </Link>
               <button
                 type="button"
                 onClick={scrollToDirectory}
-                className="inline-flex items-center justify-center h-13 px-7 py-3.5 rounded-full bg-white hover:bg-[#EDE9DE] border-[1.5px] border-[#0F0F0F] text-[#0F0F0F] font-semibold text-sm sm:text-base transition-all active:scale-[0.98]"
+                className="inline-flex items-center justify-center px-3 sm:px-7 py-3 sm:py-3.5 rounded-full bg-white hover:bg-[#EDE9DE] border-[1.5px] border-[#0F0F0F] text-[#0F0F0F] font-bold text-xs sm:text-base transition-all active:scale-[0.98] text-center whitespace-nowrap"
               >
                 Browse places
               </button>
@@ -91,19 +91,19 @@ export function LandingHero({
           </div>
 
           {/* Right Staggered Graphic Showcase Grid (Web.dc.html) */}
-          <div className="w-full lg:w-[440px] shrink-0 grid grid-cols-2 gap-4 pt-2 lg:pt-0">
+          <div className="w-full lg:w-[440px] shrink-0 grid grid-cols-2 gap-2.5 sm:gap-4 pt-1 lg:pt-0">
             <button
               type="button"
               onClick={() => {
                 onSelectCat('studio');
                 scrollToDirectory();
               }}
-              className="aspect-[1/1.05] rounded-[28px] bg-[#C8F53C] border-[1.5px] border-[#0F0F0F] p-5 flex flex-col justify-between text-left hover:-translate-y-1 transition-transform"
+              className="aspect-[1/1.02] sm:aspect-[1/1.05] rounded-[22px] sm:rounded-[28px] bg-[#C8F53C] border-[1.5px] border-[#0F0F0F] p-3.5 sm:p-5 flex flex-col justify-between text-left hover:-translate-y-1 transition-transform"
             >
-              <span className="self-start px-2.5 py-1 rounded-full bg-[#0F0F0F] text-[#C8F53C] text-[11px] font-bold">
+              <span className="self-start px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#0F0F0F] text-[#C8F53C] text-[10px] sm:text-[11px] font-bold">
                 Cafes &amp; Studios
               </span>
-              <span className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.04em] text-[#0F0F0F]">
+              <span className="font-display font-bold text-2xl sm:text-4xl tracking-[-0.04em] text-[#0F0F0F]">
                 Chai
               </span>
             </button>
@@ -114,12 +114,12 @@ export function LandingHero({
                 onSelectCat('salon');
                 scrollToDirectory();
               }}
-              className="aspect-[1/1.05] rounded-[28px] bg-[#D9D2FF] border-[1.5px] border-[#0F0F0F] p-5 flex flex-col justify-between text-left sm:mt-6 hover:-translate-y-1 transition-transform"
+              className="aspect-[1/1.02] sm:aspect-[1/1.05] rounded-[22px] sm:rounded-[28px] bg-[#D9D2FF] border-[1.5px] border-[#0F0F0F] p-3.5 sm:p-5 flex flex-col justify-between text-left sm:mt-6 hover:-translate-y-1 transition-transform"
             >
-              <span className="self-start px-2.5 py-1 rounded-full bg-white border-[1.5px] border-[#0F0F0F] text-[#0F0F0F] text-[11px] font-bold">
+              <span className="self-start px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-white border-[1.5px] border-[#0F0F0F] text-[#0F0F0F] text-[10px] sm:text-[11px] font-bold">
                 Salons &amp; Spas
               </span>
-              <span className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.04em] text-[#0F0F0F]">
+              <span className="font-display font-bold text-2xl sm:text-4xl tracking-[-0.04em] text-[#0F0F0F]">
                 Fades
               </span>
             </button>
@@ -130,12 +130,12 @@ export function LandingHero({
                 onSelectCat('fitness');
                 scrollToDirectory();
               }}
-              className="aspect-[1/1.05] rounded-[28px] bg-[#FFD3C2] border-[1.5px] border-[#0F0F0F] p-5 flex flex-col justify-between text-left sm:-mt-6 hover:-translate-y-1 transition-transform"
+              className="aspect-[1/1.02] sm:aspect-[1/1.05] rounded-[22px] sm:rounded-[28px] bg-[#FFD3C2] border-[1.5px] border-[#0F0F0F] p-3.5 sm:p-5 flex flex-col justify-between text-left sm:-mt-6 hover:-translate-y-1 transition-transform"
             >
-              <span className="self-start px-2.5 py-1 rounded-full bg-white border-[1.5px] border-[#0F0F0F] text-[#0F0F0F] text-[11px] font-bold">
+              <span className="self-start px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-white border-[1.5px] border-[#0F0F0F] text-[#0F0F0F] text-[10px] sm:text-[11px] font-bold">
                 Gyms &amp; Clinics
               </span>
-              <span className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.04em] text-[#0F0F0F]">
+              <span className="font-display font-bold text-2xl sm:text-4xl tracking-[-0.04em] text-[#0F0F0F]">
                 Fitness
               </span>
             </button>
@@ -146,12 +146,12 @@ export function LandingHero({
                 onSelectCat('service');
                 scrollToDirectory();
               }}
-              className="aspect-[1/1.05] rounded-[28px] bg-[#0F0F0F] border-[1.5px] border-[#0F0F0F] p-5 flex flex-col justify-between text-left hover:-translate-y-1 transition-transform"
+              className="aspect-[1/1.02] sm:aspect-[1/1.05] rounded-[22px] sm:rounded-[28px] bg-[#0F0F0F] border-[1.5px] border-[#0F0F0F] p-3.5 sm:p-5 flex flex-col justify-between text-left hover:-translate-y-1 transition-transform"
             >
-              <span className="self-start px-2.5 py-1 rounded-full bg-[#C8F53C] text-[#0F0F0F] text-[11px] font-bold">
+              <span className="self-start px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#C8F53C] text-[#0F0F0F] text-[10px] sm:text-[11px] font-bold">
                 Repairs &amp; Home
               </span>
-              <span className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.04em] text-[#C8F53C]">
+              <span className="font-display font-bold text-2xl sm:text-4xl tracking-[-0.04em] text-[#C8F53C]">
                 Fixes
               </span>
             </button>

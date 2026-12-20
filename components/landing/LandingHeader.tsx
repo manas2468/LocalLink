@@ -1,23 +1,21 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { Download, CheckCircle2, Menu, X, Sparkles, MapPin, Store } from 'lucide-react';
+import { Download, CheckCircle2, Sparkles, MapPin, Store, LayoutDashboard } from 'lucide-react';
 import { triggerPwaInstall } from '@/components/pwa/PwaInstallPrompt';
 import { SnapShoppLogo } from '@/components/shared/SnapShoppLogo';
 
 export function LandingHeader({ isInstalled }: { isInstalled: boolean }) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
   return (
     <header className="sticky top-0 z-40 bg-[#F5F3EE]/95 backdrop-blur-md border-b-[1.5px] border-[#0F0F0F]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
-        {/* Brand */}
-        <Link href="/" className="flex items-center gap-2.5 shrink-0 min-w-0">
-          <SnapShoppLogo size="md" />
+      {/* Primary Top Bar — Cleanly Fits 360px+ Phones Without Cramping or Hamburger Menu */}
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
+        <Link href="/" className="flex items-center shrink-0 min-w-0">
+          <SnapShoppLogo size="sm" className="sm:text-2xl" />
         </Link>
 
-        {/* Desktop Nav */}
+        {/* Desktop Inline Navigation */}
         <nav className="hidden md:flex items-center gap-5 text-xs font-semibold text-[#3B3B37]">
           <a href="#ai-finder" className="hover:text-[#0F0F0F] transition-colors flex items-center gap-1.5">
             <span>AI Finder</span>
@@ -40,11 +38,11 @@ export function LandingHeader({ isInstalled }: { isInstalled: boolean }) {
         </nav>
 
         {/* Action CTAs */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={() => triggerPwaInstall()}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold transition-all border-[1.5px] border-[#0F0F0F] min-h-[38px] ${
+            className={`inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all border-[1.5px] border-[#0F0F0F] min-h-[34px] sm:min-h-[38px] whitespace-nowrap ${
               isInstalled
                 ? 'bg-[#C8F53C] text-[#0F0F0F]'
                 : 'bg-white hover:bg-[#EDE9DE] text-[#0F0F0F]'
@@ -53,12 +51,12 @@ export function LandingHeader({ isInstalled }: { isInstalled: boolean }) {
           >
             {isInstalled ? (
               <>
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#0F0F0F]" />
-                <span className="hidden sm:inline">Installed</span>
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#0F0F0F] shrink-0" />
+                <span>Installed</span>
               </>
             ) : (
               <>
-                <Download className="w-3.5 h-3.5 text-[#0F0F0F]" />
+                <Download className="w-3.5 h-3.5 text-[#0F0F0F] shrink-0" />
                 <span className="hidden sm:inline">Install App</span>
                 <span className="sm:hidden">Install</span>
               </>
@@ -67,75 +65,55 @@ export function LandingHeader({ isInstalled }: { isInstalled: boolean }) {
 
           <Link
             href="/admin/live"
-            className="hidden md:inline-flex px-3.5 py-2 rounded-full border-[1.5px] border-[#0F0F0F] bg-white text-xs font-semibold text-[#0F0F0F] hover:bg-[#EDE9DE] transition-all min-h-[38px] items-center"
+            className="hidden md:inline-flex px-3.5 py-2 rounded-full border-[1.5px] border-[#0F0F0F] bg-white text-xs font-semibold text-[#0F0F0F] hover:bg-[#EDE9DE] transition-all min-h-[38px] items-center whitespace-nowrap"
           >
             Merchant Portal
           </Link>
 
           <Link
             href="/auth/signup"
-            className="px-4 py-2 rounded-full bg-[#0F0F0F] hover:bg-[#232320] text-[#C8F53C] border-[1.5px] border-[#0F0F0F] text-xs font-semibold active:scale-95 transition-all min-h-[38px] inline-flex items-center"
+            className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[#0F0F0F] hover:bg-[#232320] text-[#C8F53C] border-[1.5px] border-[#0F0F0F] text-[11px] sm:text-xs font-bold active:scale-95 transition-all min-h-[34px] sm:min-h-[38px] inline-flex items-center whitespace-nowrap"
           >
-            List your business
+            <span className="hidden sm:inline">List your business</span>
+            <span className="sm:hidden">+ Add Shop</span>
           </Link>
-
-          {/* Mobile Menu Toggle */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((v) => !v)}
-            aria-label="Toggle navigation menu"
-            className="md:hidden p-2 rounded-full border-[1.5px] border-[#0F0F0F] bg-white text-[#0F0F0F] hover:bg-[#EDE9DE] min-h-[38px] min-w-[38px] flex items-center justify-center"
-          >
-            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-          </button>
         </div>
       </div>
 
-      {/* Mobile Dropdown Drawer */}
-      {mobileMenuOpen && (
-        <div className="md:hidden bg-[#F5F3EE] border-t-[1.5px] border-[#0F0F0F] px-4 py-3 flex flex-col gap-2 shadow-lg">
-          <a
-            href="#ai-finder"
-            onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#C8F53C] border-[1.5px] border-[#0F0F0F] text-[#0F0F0F] text-xs font-bold"
-          >
-            <span className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4" /> AI Smart Local Finder
-            </span>
-            <span className="text-[10px] bg-[#0F0F0F] text-[#C8F53C] px-2 py-0.5 rounded-full">AI</span>
-          </a>
-          <a
-            href="#discovery-map"
-            onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-white border-[1.5px] border-[#0F0F0F] text-[#0F0F0F] text-xs font-bold"
-          >
-            <MapPin className="w-4 h-4" /> Interactive Discovery Map
-          </a>
-          <a
-            href="#directory"
-            onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-white border-[1.5px] border-[#0F0F0F] text-[#0F0F0F] text-xs font-bold"
-          >
-            <Store className="w-4 h-4" /> Explore Local Businesses
-          </a>
-          <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#CFC7B4] mt-1">
-            <Link
-              href="/admin/live"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2.5 rounded-full border-[1.5px] border-[#0F0F0F] bg-white text-center text-xs font-bold text-[#0F0F0F]"
-            >
-              Merchant Portal
-            </Link>
-            <Link
-              href="/auth/signup"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2.5 rounded-full border-[1.5px] border-[#0F0F0F] bg-[#0F0F0F] text-[#C8F53C] text-center text-xs font-bold flex items-center justify-center"
-            >
-              List your business
-            </Link>
-          </div>
-        </div>
-      )}
+      {/* Mobile Always-Visible Quick Bar (No 3-Line Menu Needed) */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="md:hidden border-t border-[#0F0F0F]/15 px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-[#F5F3EE]"
+      >
+        <a
+          href="#ai-finder"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#C8F53C] border-[1.5px] border-[#0F0F0F] text-[#0F0F0F] text-[11px] font-bold whitespace-nowrap shrink-0"
+        >
+          <Sparkles className="w-3 h-3" />
+          <span>AI Finder</span>
+        </a>
+        <a
+          href="#discovery-map"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white border-[1.5px] border-[#0F0F0F] text-[#0F0F0F] text-[11px] font-bold whitespace-nowrap shrink-0"
+        >
+          <MapPin className="w-3 h-3" />
+          <span>Map</span>
+        </a>
+        <a
+          href="#directory"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white border-[1.5px] border-[#0F0F0F] text-[#0F0F0F] text-[11px] font-bold whitespace-nowrap shrink-0"
+        >
+          <Store className="w-3 h-3" />
+          <span>Shops</span>
+        </a>
+        <Link
+          href="/admin/live"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#D9D2FF] border-[1.5px] border-[#0F0F0F] text-[#0F0F0F] text-[11px] font-bold whitespace-nowrap shrink-0"
+        >
+          <LayoutDashboard className="w-3 h-3" />
+          <span>Merchant</span>
+        </Link>
+      </nav>
     </header>
   );
 }

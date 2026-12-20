@@ -142,51 +142,51 @@ export function LocalDiscoveryMap({
             </p>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5">
             <button
               type="button"
               onClick={handleUseMyLocation}
               disabled={locatingUser}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border-[1.5px] border-[#0F0F0F] text-xs font-bold transition-all ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full border-[1.5px] border-[#0F0F0F] text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
                 userCoords
                   ? 'bg-[#BFF0D4] text-[#0F0F0F]'
                   : 'bg-white hover:bg-[#EDE9DE] text-[#0F0F0F]'
               }`}
             >
-              <LocateFixed className="w-3.5 h-3.5" />
+              <LocateFixed className="w-3.5 h-3.5 shrink-0" />
               <span>
                 {locatingUser
                   ? 'Detecting GPS...'
                   : userCoords
-                  ? 'My GPS Active'
-                  : 'Use My Location'}
+                  ? 'GPS Active'
+                  : 'Use My GPS'}
               </span>
             </button>
 
             {/* Map View Mode Switcher */}
-            <div className="inline-flex items-center bg-white border-[1.5px] border-[#0F0F0F] rounded-full p-1 w-fit">
+            <div className="inline-flex items-center bg-white border-[1.5px] border-[#0F0F0F] rounded-full p-0.5 sm:p-1 w-fit shrink-0">
               <button
                 type="button"
                 onClick={() => setMapMode('google')}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
+                className={`inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap ${
                   mapMode === 'google'
                     ? 'bg-[#C8F53C] border border-[#0F0F0F] text-[#0F0F0F]'
                     : 'text-[#55554F] hover:text-[#0F0F0F]'
                 }`}
               >
-                <MapIcon className="w-3.5 h-3.5" />
-                <span>Exact Street Map</span>
+                <MapIcon className="w-3.5 h-3.5 shrink-0" />
+                <span>Street Map</span>
               </button>
               <button
                 type="button"
                 onClick={() => setMapMode('osm')}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
+                className={`inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap ${
                   mapMode === 'osm'
                     ? 'bg-[#C8F53C] border border-[#0F0F0F] text-[#0F0F0F]'
                     : 'text-[#55554F] hover:text-[#0F0F0F]'
                 }`}
               >
-                <Globe className="w-3.5 h-3.5" />
+                <Globe className="w-3.5 h-3.5 shrink-0" />
                 <span>OpenStreetMap</span>
               </button>
             </div>
@@ -197,9 +197,9 @@ export function LocalDiscoveryMap({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Live Real Street Map Viewport */}
           <div className="lg:col-span-8 flex flex-col gap-3">
-            <div className="bg-white border-[1.5px] border-[#0F0F0F] rounded-[24px] overflow-hidden relative min-h-[320px] sm:min-h-[440px]">
+            <div className="bg-white border-[1.5px] border-[#0F0F0F] rounded-[24px] overflow-hidden relative min-h-[260px] sm:min-h-[440px]">
               {activeBusiness ? (
-                <div className="w-full h-[320px] sm:h-[440px] relative bg-[#EDE9DE]">
+                <div className="w-full h-[260px] sm:h-[440px] relative bg-[#EDE9DE]">
                   <iframe
                     key={`${activeBusiness.slug}-${mapMode}-${mapZoom}-${activeBusiness.lat}-${activeBusiness.lng}`}
                     title={`Exact map location for ${activeBusiness.name}`}
@@ -253,16 +253,16 @@ export function LocalDiscoveryMap({
                     href={googleDirectionsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0F0F0F] hover:bg-[#232320] text-[#C8F53C] border-[1.5px] border-[#0F0F0F] text-xs font-bold shadow-md z-20"
+                    className="absolute bottom-2.5 left-2.5 sm:bottom-3 sm:left-3 inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-[#0F0F0F] hover:bg-[#232320] text-[#C8F53C] border-[1.5px] border-[#0F0F0F] text-[11px] sm:text-xs font-bold shadow-md z-20"
                   >
-                    <Navigation className="w-3.5 h-3.5" />
+                    <Navigation className="w-3.5 h-3.5 shrink-0" />
                     <span>
-                      {userCoords ? 'Route from My GPS' : 'Get Exact Directions'} ↗
+                      {userCoords ? 'Route from GPS' : 'Directions'} ↗
                     </span>
                   </a>
                 </div>
               ) : (
-                <div className="w-full h-[320px] sm:h-[440px] flex items-center justify-center text-xs text-[#55554F]">
+                <div className="w-full h-[260px] sm:h-[440px] flex items-center justify-center text-xs text-[#55554F]">
                   No stores available for current filter.
                 </div>
               )}

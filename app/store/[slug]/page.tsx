@@ -352,18 +352,18 @@ export default function StorefrontPage({ params }: { params: { slug: string } })
 
       {/* Top Sticky Storefront Navbar */}
       <header className="sticky top-0 z-30 bg-[#F5F3EE]/95 backdrop-blur-md border-b-[1.5px] border-[#0F0F0F]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             <Link
               href="/"
-              className="p-2 rounded-full border-[1.5px] border-[#0F0F0F] bg-white hover:bg-[#EDE9DE] text-[#0F0F0F] shrink-0"
+              className="p-1.5 sm:p-2 rounded-full border-[1.5px] border-[#0F0F0F] bg-white hover:bg-[#EDE9DE] text-[#0F0F0F] shrink-0"
               title="Back to Snap Shopp Directory"
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
             <div
               style={{ backgroundColor: brandColor }}
-              className="w-9 h-9 rounded-full border-[1.5px] border-[#0F0F0F] text-white font-display font-bold text-sm flex items-center justify-center shrink-0 overflow-hidden"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border-[1.5px] border-[#0F0F0F] text-white font-display font-bold text-xs sm:text-sm flex items-center justify-center shrink-0 overflow-hidden"
             >
               {tenant.logo_url ? (
                 <img src={tenant.logo_url} alt={tenant.name} className="w-full h-full object-cover" />
@@ -371,17 +371,17 @@ export default function StorefrontPage({ params }: { params: { slug: string } })
                 tenant.name.charAt(0).toUpperCase()
               )}
             </div>
-            <div className="truncate">
-              <div className="font-display font-bold text-sm text-[#0F0F0F] truncate">
+            <div className="min-w-0 flex-1">
+              <div className="font-display font-bold text-xs sm:text-sm text-[#0F0F0F] truncate">
                 {tenant.name}
               </div>
-              <div className="text-[11px] text-[#55554F] truncate">
+              <div className="text-[10px] sm:text-[11px] text-[#55554F] truncate">
                 {tenant.category} • {tenant.city}
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {enabledModuleIds.includes('multilingual') && (
               <button
                 type="button"
@@ -397,7 +397,7 @@ export default function StorefrontPage({ params }: { params: { slug: string } })
                       : 'Language switched to English'
                   );
                 }}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border-[1.5px] border-[#0F0F0F] bg-white text-xs font-bold text-[#0F0F0F] hover:bg-[#EDE9DE]"
+                className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full border-[1.5px] border-[#0F0F0F] bg-white text-[11px] sm:text-xs font-bold text-[#0F0F0F] hover:bg-[#EDE9DE]"
               >
                 <Globe className="w-3.5 h-3.5" />
                 <span>{lang.toUpperCase()}</span>
@@ -407,7 +407,7 @@ export default function StorefrontPage({ params }: { params: { slug: string } })
             <button
               type="button"
               onClick={handleShare}
-              className="p-2 rounded-full border-[1.5px] border-[#0F0F0F] bg-white hover:bg-[#EDE9DE] text-[#0F0F0F]"
+              className="p-1.5 sm:p-2 rounded-full border-[1.5px] border-[#0F0F0F] bg-white hover:bg-[#EDE9DE] text-[#0F0F0F]"
               title="Share Storefront"
             >
               <Share2 className="w-4 h-4" />
@@ -417,7 +417,8 @@ export default function StorefrontPage({ params }: { params: { slug: string } })
               href={`https://wa.me/${(tenant.whatsapp_number || tenant.phone).replace(/\D/g, '')}?text=Hi%20${encodeURIComponent(tenant.name)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#C8F53C] text-[#0F0F0F] border-[1.5px] border-[#0F0F0F] rounded-full text-xs font-bold hover:bg-[#b8e62c]"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 bg-[#C8F53C] text-[#0F0F0F] border-[1.5px] border-[#0F0F0F] rounded-full text-xs font-bold hover:bg-[#b8e62c]"
+              aria-label="WhatsApp"
             >
               <MessageCircle className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">WhatsApp</span>
@@ -427,10 +428,10 @@ export default function StorefrontPage({ params }: { params: { slug: string } })
       </header>
 
       {/* Main Responsive Container */}
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col gap-6">
-        {/* Hero Cover Card */}
-        <div className="bg-white border-[1.5px] border-[#0F0F0F] rounded-[28px] overflow-hidden">
-          <div className="relative w-full h-48 sm:h-64 bg-slate-200">
+      <main className="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-5 flex flex-col gap-5 sm:gap-6">
+        {/* Hero Cover Card — Clean Responsive Split That Never Clips on Small Phones */}
+        <div className="bg-white border-[1.5px] border-[#0F0F0F] rounded-[24px] sm:rounded-[28px] overflow-hidden">
+          <div className="relative w-full h-40 sm:h-60 bg-[#EDE9DE]">
             {isVideoAssetUrl(tenant.cover_url) ? (
               <video
                 src={tenant.cover_url}
@@ -450,87 +451,89 @@ export default function StorefrontPage({ params }: { params: { slug: string } })
                 className="w-full h-full object-cover"
               />
             )}
-            <div className="absolute inset-0 bg-slate-900/45" />
+            <div className="absolute inset-0 bg-slate-900/20" />
+            <div className="absolute top-3 right-3 flex items-center gap-1.5">
+              <Badge variant={openInfo.isOpenNow ? 'emerald' : 'orange'} hasDot>
+                {openInfo.label}
+              </Badge>
+            </div>
+          </div>
 
-            <div className="absolute bottom-4 left-5 right-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-              <div className="flex items-center gap-3.5">
-                <div
-                  style={{ backgroundColor: brandColor }}
-                  className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 border-white shadow-md flex items-center justify-center text-white font-display font-extrabold text-2xl shrink-0 overflow-hidden"
-                >
-                  {tenant.logo_url ? (
-                    <img src={tenant.logo_url} alt={tenant.name} className="w-full h-full object-cover" />
-                  ) : (
-                    tenant.name.charAt(0).toUpperCase()
+          <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+            <div className="flex items-start gap-3 min-w-0">
+              <div
+                style={{ backgroundColor: brandColor }}
+                className="w-12 h-12 sm:w-16 sm:h-16 -mt-8 sm:-mt-10 relative z-10 rounded-2xl border-[2px] border-[#0F0F0F] shadow-sm flex items-center justify-center text-white font-display font-extrabold text-xl sm:text-2xl shrink-0 overflow-hidden bg-white"
+              >
+                {tenant.logo_url ? (
+                  <img src={tenant.logo_url} alt={tenant.name} className="w-full h-full object-cover" />
+                ) : (
+                  tenant.name.charAt(0).toUpperCase()
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="px-2 py-0.5 rounded-full bg-[#F5F3EE] border border-[#0F0F0F]/25 text-[#0F0F0F] text-[10px] sm:text-[11px] font-bold">
+                    {tenant.category}
+                  </span>
+                  {tenant.approval_status === 'pending' && (
+                    <span className="px-2 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-bold">
+                      Pending Admin Approval
+                    </span>
                   )}
                 </div>
-                <div className="text-white">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-xs text-[11px] font-bold">
-                      {tenant.category}
+                <h1 className="font-display font-extrabold text-lg sm:text-2xl text-[#0F0F0F] leading-tight mt-1 break-words">
+                  {tenant.name}
+                </h1>
+                <div className="flex items-center gap-2 text-xs text-[#55554F] mt-1 flex-wrap">
+                  {reviews.length > 0 || (tenant.reviews_count ?? 0) > 0 ? (
+                    <>
+                      <span className="flex items-center gap-1 font-bold text-[#0F0F0F]">
+                        <Star className="w-3.5 h-3.5 text-orange-500 fill-orange-500" />
+                        {tenant.rating ??
+                          (reviews.length > 0
+                            ? (
+                                reviews.reduce((sum, r) => sum + Number(r.rating || 5), 0) /
+                                reviews.length
+                              ).toFixed(1)
+                            : '0.0')}
+                      </span>
+                      <span>({tenant.reviews_count ?? reviews.length} reviews)</span>
+                      {(tenant.address || tenant.city) && <span>•</span>}
+                    </>
+                  ) : null}
+                  {(tenant.address || tenant.city) && (
+                    <span className="leading-snug">
+                      {[tenant.address, tenant.city].filter(Boolean).join(', ')}
                     </span>
-                    {tenant.approval_status === 'pending' && (
-                      <span className="px-2 py-0.5 rounded-full bg-orange-500 text-white text-[11px] font-bold">
-                        Pending Admin Approval
-                      </span>
-                    )}
-                  </div>
-                  <h1 className="font-display font-extrabold text-xl sm:text-3xl leading-tight mt-1">
-                    {tenant.name}
-                  </h1>
-                  <div className="flex items-center gap-2 text-xs text-white/90 mt-1 flex-wrap">
-                    {reviews.length > 0 || (tenant.reviews_count ?? 0) > 0 ? (
-                      <>
-                        <span className="flex items-center gap-1 font-bold">
-                          <Star className="w-3.5 h-3.5 text-orange-400 fill-orange-400" />
-                          {tenant.rating ??
-                            (reviews.length > 0
-                              ? (
-                                  reviews.reduce((sum, r) => sum + Number(r.rating || 5), 0) /
-                                  reviews.length
-                                ).toFixed(1)
-                              : '0.0')}
-                        </span>
-                        <span>({tenant.reviews_count ?? reviews.length} reviews)</span>
-                        {(tenant.address || tenant.city) && <span>•</span>}
-                      </>
-                    ) : null}
-                    {(tenant.address || tenant.city) && (
-                      <span>
-                        {[tenant.address, tenant.city].filter(Boolean).join(', ')}
-                      </span>
-                    )}
-                  </div>
+                  )}
                 </div>
               </div>
+            </div>
 
-              <div className="flex items-center gap-2 flex-wrap">
-                <Badge variant={openInfo.isOpenNow ? 'emerald' : 'orange'} hasDot>
-                  {openInfo.label}
-                </Badge>
-                <a
-                  href="#mod-contact"
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/95 border border-[#0F0F0F] text-[#0F0F0F] text-[11px] font-bold hover:bg-[#EDE9DE] transition-colors"
-                >
-                  <MapPin className="w-3 h-3" />
-                  <span>Exact Map</span>
-                </a>
-                <a
-                  href={buildGoogleMapsDirectionsUrl({
-                    lat: tenant.lat,
-                    lng: tenant.lng,
-                    name: tenant.name,
-                    address: tenant.address,
-                    city: tenant.city,
-                  })}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#C8F53C] border border-[#0F0F0F] text-[#0F0F0F] text-[11px] font-bold hover:bg-[#b8e62c] transition-colors"
-                >
-                  <Navigation className="w-3 h-3" />
-                  <span>Directions</span>
-                </a>
-              </div>
+            <div className="flex items-center gap-2 flex-wrap shrink-0">
+              <a
+                href="#mod-contact"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border-[1.5px] border-[#0F0F0F] text-[#0F0F0F] text-xs font-bold hover:bg-[#EDE9DE] transition-colors"
+              >
+                <MapPin className="w-3.5 h-3.5" />
+                <span>Exact Map</span>
+              </a>
+              <a
+                href={buildGoogleMapsDirectionsUrl({
+                  lat: tenant.lat,
+                  lng: tenant.lng,
+                  name: tenant.name,
+                  address: tenant.address,
+                  city: tenant.city,
+                })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#C8F53C] border-[1.5px] border-[#0F0F0F] text-[#0F0F0F] text-xs font-bold hover:bg-[#b8e62c] transition-colors"
+              >
+                <Navigation className="w-3.5 h-3.5" />
+                <span>Directions</span>
+              </a>
             </div>
           </div>
 
@@ -970,7 +973,7 @@ export default function StorefrontPage({ params }: { params: { slug: string } })
                                   <button
                                     type="button"
                                     onClick={() => handleAddProductToCart(prod)}
-                                    className="px-4 py-2 bg-[#C8F53C] border-[1.5px] border-[#0F0F0F] text-[#0F0F0F] rounded-full text-xs font-bold hover:bg-[#D5FF52] active:scale-95 transition-all"
+                                    className="px-3 sm:px-4 py-1.5 sm:py-2 bg-[#C8F53C] border-[1.5px] border-[#0F0F0F] text-[#0F0F0F] rounded-full text-xs font-bold hover:bg-[#D5FF52] active:scale-95 transition-all whitespace-nowrap"
                                   >
                                     {orderCtaLabel}
                                   </button>

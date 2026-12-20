@@ -847,21 +847,21 @@ export default function AdminLivePage() {
 
   return (
     <div className="min-h-screen bg-[#F5F3EE] text-[#0F0F0F] pb-24">
-      <header className="sticky top-0 z-30 bg-[#F5F3EE]/95 backdrop-blur border-b-[1.5px] border-[#0F0F0F]/15 px-4 sm:px-6 h-14 flex items-center justify-between">
-        <Link href="/">
+      <header className="sticky top-0 z-30 bg-[#F5F3EE]/95 backdrop-blur border-b-[1.5px] border-[#0F0F0F]/15 px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+        <Link href="/" className="shrink-0">
           <SnapShoppLogo size="sm" />
         </Link>
-        <div className="flex items-center gap-2 text-xs font-bold">
-          <span className="px-3 py-1 rounded-full bg-[#C8F53C] border-[1.5px] border-[#0F0F0F] text-[11px]">
+        <div className="flex items-center gap-2 text-xs font-bold shrink-0">
+          <span className="px-2.5 sm:px-3 py-1 rounded-full bg-[#C8F53C] border-[1.5px] border-[#0F0F0F] text-[10px] sm:text-[11px] whitespace-nowrap">
             Merchant Portal
           </span>
         </div>
       </header>
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col gap-5">
+      <div className="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-4 sm:gap-5">
         {/* Top Bar with Store Switcher + Live Toggle */}
-        <div className="bg-white border-[1.5px] border-[#0F0F0F] rounded-[24px] p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex flex-col gap-1">
+        <div className="bg-white border-[1.5px] border-[#0F0F0F] rounded-[22px] sm:rounded-[24px] p-3.5 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3.5 sm:gap-4">
+          <div className="flex flex-col gap-1 min-w-0">
             <div className="flex items-center gap-2 text-xs font-bold text-[#5E5C56] flex-wrap">
               <Link href="/" className="hover:text-[#0F0F0F]">
                 Home
@@ -869,18 +869,18 @@ export default function AdminLivePage() {
               <span>•</span>
               <span>Merchant Admin</span>
               {authUser && (
-                <span className="px-2.5 py-0.5 rounded-full bg-[#EDE9DE] border border-[#0F0F0F]/20 text-[#0F0F0F] text-[11px] font-semibold">
+                <span className="px-2 py-0.5 rounded-full bg-[#EDE9DE] border border-[#0F0F0F]/20 text-[#0F0F0F] text-[10px] sm:text-[11px] font-semibold truncate max-w-[200px] sm:max-w-none">
                   {authUser.email || authUser.phone}
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-2.5 flex-wrap mt-1">
-              <Store className="w-5 h-5 text-[#0F0F0F]" />
+            <div className="flex items-center gap-2 mt-1 min-w-0">
+              <Store className="w-4 h-4 sm:w-5 sm:h-5 text-[#0F0F0F] shrink-0" />
               <select
                 value={tenant?.slug || ''}
                 onChange={(e) => loadStore(e.target.value)}
                 aria-label="Select business to manage"
-                className="font-display font-bold text-base sm:text-lg text-[#0F0F0F] bg-[#F5F3EE] border-[1.5px] border-[#0F0F0F] rounded-full px-4 py-1.5 outline-none"
+                className="flex-1 min-w-0 max-w-full font-display font-bold text-sm sm:text-lg text-[#0F0F0F] bg-[#F5F3EE] border-[1.5px] border-[#0F0F0F] rounded-full px-3 sm:px-4 py-1.5 outline-none truncate"
               >
                 {tenantsList.map((t) => (
                   <option key={t.id} value={t.slug}>
@@ -891,7 +891,7 @@ export default function AdminLivePage() {
               <button
                 type="button"
                 onClick={() => loadStore(tenant?.slug)}
-                className="p-2 rounded-full border-[1.5px] border-[#0F0F0F] bg-white hover:bg-[#EDE9DE]"
+                className="p-2 rounded-full border-[1.5px] border-[#0F0F0F] bg-white hover:bg-[#EDE9DE] shrink-0"
                 title="Refresh store data"
               >
                 <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -899,7 +899,7 @@ export default function AdminLivePage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
             {tenant && (
               <>
                 <button
@@ -951,20 +951,20 @@ export default function AdminLivePage() {
 
         {/* Live Link & Scannable QR Code Kit */}
         {tenant && (
-          <div className="bg-white border-[1.5px] border-[#0F0F0F] rounded-[24px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div className="w-20 h-20 rounded-2xl border-[1.5px] border-[#0F0F0F] bg-white p-1.5 shrink-0 flex items-center justify-center">
+          <div className="bg-white border-[1.5px] border-[#0F0F0F] rounded-[22px] sm:rounded-[24px] p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
+            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-[1.5px] border-[#0F0F0F] bg-white p-1.5 shrink-0 flex items-center justify-center">
                 {qrDataUrl ? (
                   <img src={qrDataUrl} alt={`QR for ${tenant.name}`} className="w-full h-full object-contain" />
                 ) : (
                   <QrCode className="w-8 h-8 text-[#5E5C56]" />
                 )}
               </div>
-              <div className="flex flex-col gap-1 min-w-0">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#5E5C56]">
+              <div className="flex flex-col gap-1 min-w-0 flex-1">
+                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#5E5C56]">
                   Generated Storefront Link &amp; QR Code
                 </span>
-                <span className="text-xs font-mono font-bold text-[#0F0F0F] truncate">
+                <span className="text-[11px] sm:text-xs font-mono font-bold text-[#0F0F0F] break-all sm:truncate">
                   {liveUrl}
                 </span>
                 <div className="flex items-center gap-2 flex-wrap mt-1">
@@ -997,20 +997,20 @@ export default function AdminLivePage() {
             </div>
 
             {/* Live Metrics */}
-            <div className="grid grid-cols-3 gap-2 shrink-0">
-              <div className="p-3 bg-[#C8F53C] border-[1.5px] border-[#0F0F0F] rounded-2xl text-center">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2 shrink-0">
+              <div className="p-2 sm:p-3 bg-[#C8F53C] border-[1.5px] border-[#0F0F0F] rounded-2xl text-center">
                 <div className="text-[10px] font-bold text-[#0F0F0F]/75 uppercase">Sales</div>
-                <div className="font-mono text-sm font-extrabold text-[#0F0F0F]">
+                <div className="font-mono text-xs sm:text-sm font-extrabold text-[#0F0F0F] truncate">
                   {formatCurrency(grossSales, tenant.currency)}
                 </div>
               </div>
-              <div className="p-3 bg-[#D9D2FF] border-[1.5px] border-[#0F0F0F] rounded-2xl text-center">
+              <div className="p-2 sm:p-3 bg-[#D9D2FF] border-[1.5px] border-[#0F0F0F] rounded-2xl text-center">
                 <div className="text-[10px] font-bold text-[#0F0F0F]/75 uppercase">Orders</div>
-                <div className="font-mono text-sm font-extrabold text-[#0F0F0F]">{orders.length}</div>
+                <div className="font-mono text-xs sm:text-sm font-extrabold text-[#0F0F0F]">{orders.length}</div>
               </div>
-              <div className="p-3 bg-[#FFE98A] border-[1.5px] border-[#0F0F0F] rounded-2xl text-center">
+              <div className="p-2 sm:p-3 bg-[#FFE98A] border-[1.5px] border-[#0F0F0F] rounded-2xl text-center">
                 <div className="text-[10px] font-bold text-[#0F0F0F]/75 uppercase">Pending</div>
-                <div className="font-mono text-sm font-extrabold text-[#0F0F0F]">
+                <div className="font-mono text-xs sm:text-sm font-extrabold text-[#0F0F0F]">
                   {pendingOrdersCount}
                 </div>
               </div>
@@ -1018,8 +1018,8 @@ export default function AdminLivePage() {
           </div>
         )}
 
-        {/* Admin Tabs */}
-        <div className="flex items-center gap-2 flex-wrap">
+        {/* Admin Tabs — Horizontal Swipe on Mobile, Clean Wrap on Tablet/Desktop */}
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar sm:flex-wrap pb-1">
           {(() => {
             const pMod = modules.find((m) => m.module_id === 'payments');
             const pCfg = pMod?.config || {};
@@ -1046,7 +1046,7 @@ export default function AdminLivePage() {
                 key={t.key}
                 type="button"
                 onClick={() => setActiveTab(t.key)}
-                className={`px-4 py-2 rounded-full text-xs font-bold border-[1.5px] border-[#0F0F0F] transition-all flex items-center gap-1.5 ${
+                className={`px-3.5 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-bold border-[1.5px] border-[#0F0F0F] transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                   activeTab === t.key
                     ? 'bg-[#0F0F0F] text-[#C8F53C]'
                     : 'highlight' in t && t.highlight

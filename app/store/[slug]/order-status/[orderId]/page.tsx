@@ -369,14 +369,14 @@ export default function OrderTrackerPage({
   };
 
   return (
-    <div className="flex flex-col px-5 py-6 gap-6 max-w-xl mx-auto w-full">
-      <div className="flex items-center justify-between print:hidden">
+    <div className="flex flex-col px-3.5 sm:px-5 py-5 sm:py-6 gap-5 sm:gap-6 max-w-xl mx-auto w-full">
+      <div className="flex items-center justify-between gap-2 print:hidden">
         <button
           onClick={() => router.push(`/store/${params.slug}`)}
-          className="flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900"
+          className="flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 min-w-0"
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to {storeName}</span>
+          <ArrowLeft className="w-4 h-4 shrink-0" />
+          <span className="truncate">Back to {storeName}</span>
         </button>
         <Badge
           variant={isDeclined ? 'red' : isReadyOrDone ? 'emerald' : 'indigo'}
@@ -428,7 +428,7 @@ export default function OrderTrackerPage({
 
       {/* Enable Live Browser Notifications Strip */}
       {notifPermission !== 'granted' && notifPermission !== 'unsupported' && order.status !== 'completed' && !isDeclined && (
-        <div className="p-3.5 bg-[#D9D2FF] border-[1.5px] border-[#0F0F0F] rounded-[20px] flex items-center justify-between gap-3 print:hidden">
+        <div className="p-3.5 bg-[#D9D2FF] border-[1.5px] border-[#0F0F0F] rounded-[20px] flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 print:hidden">
           <div className="flex items-center gap-2 min-w-0">
             <Bell className="w-4 h-4 text-[#0F0F0F] shrink-0" />
             <span className="text-[11px] font-semibold text-[#0F0F0F]">
@@ -567,17 +567,17 @@ export default function OrderTrackerPage({
           id="payment-receipt"
           className="bg-white border-[1.5px] border-[#0F0F0F] rounded-[28px] overflow-hidden flex flex-col"
         >
-          <div className="p-4 sm:p-5 bg-[#0F0F0F] text-[#F5F3EE] flex items-start justify-between gap-3">
-            <div>
+          <div className="p-4 sm:p-5 bg-[#0F0F0F] text-[#F5F3EE] flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#C8F53C]">
-                <Receipt className="w-3.5 h-3.5" />
+                <Receipt className="w-3.5 h-3.5 shrink-0" />
                 <span>Payment Receipt</span>
               </div>
-              <h2 className="font-display font-bold text-lg mt-0.5 text-white">
+              <h2 className="font-display font-bold text-lg mt-0.5 text-white break-words">
                 {storeName}
               </h2>
               {tenant && (
-                <p className="text-[11px] text-[#F5F3EE]/70 mt-0.5">
+                <p className="text-[11px] text-[#F5F3EE]/70 mt-0.5 break-words">
                   {[tenant.address, tenant.city].filter(Boolean).join(', ')} • {tenant.phone}
                 </p>
               )}
@@ -608,15 +608,15 @@ export default function OrderTrackerPage({
 
           <div className="p-4 sm:p-5 flex flex-col gap-4">
             <div className="grid grid-cols-2 gap-3 text-xs border-b border-[#0F0F0F]/10 pb-3">
-              <div>
+              <div className="min-w-0">
                 <div className="text-[10px] font-bold uppercase text-[#5E5C56]">Billed To</div>
-                <div className="font-bold text-[#0F0F0F] mt-0.5">{order.customer_name}</div>
-                <div className="text-[11px] text-[#5E5C56]">{order.customer_phone}</div>
+                <div className="font-bold text-[#0F0F0F] mt-0.5 truncate">{order.customer_name}</div>
+                <div className="text-[11px] text-[#5E5C56] break-all">{order.customer_phone}</div>
               </div>
-              <div className="text-right">
+              <div className="text-right min-w-0">
                 <div className="text-[10px] font-bold uppercase text-[#5E5C56]">Paid Date</div>
                 <div className="font-semibold text-[#0F0F0F] mt-0.5">{paidDateLabel}</div>
-                <div className="text-[11px] text-[#5E5C56] font-mono">
+                <div className="text-[11px] text-[#5E5C56] font-mono break-words">
                   {paymentMethodLabel}
                 </div>
               </div>
@@ -673,10 +673,10 @@ export default function OrderTrackerPage({
 
             {/* Transaction Proof Strip */}
             <div className="p-3 rounded-2xl bg-[#F5F3EE] border border-[#0F0F0F]/15 flex items-start justify-between gap-2 flex-wrap text-[11px]">
-              <div className="flex items-start gap-2">
+              <div className="flex items-start gap-2 min-w-0 w-full">
                 <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-                <div>
-                  <div className="font-bold text-[#0F0F0F]">
+                <div className="min-w-0 flex-1">
+                  <div className="font-bold text-[#0F0F0F] break-words">
                     {paymentReceipt?.verified
                       ? `Verified directly via ${paymentMethodLabel}`
                       : paymentReceipt?.provider === 'merchant_upi'
@@ -684,7 +684,7 @@ export default function OrderTrackerPage({
                       : `Payment recorded for ${storeName}`}
                   </div>
                   {paymentReceipt?.paymentId && (
-                    <div className="font-mono text-[10px] text-[#5E5C56] mt-0.5">
+                    <div className="font-mono text-[10px] text-[#5E5C56] mt-0.5 break-all">
                       Transaction ID: {paymentReceipt.paymentId}
                     </div>
                   )}
@@ -700,8 +700,8 @@ export default function OrderTrackerPage({
                 variant="primary"
                 onClick={() => window.print()}
               >
-                <Printer className="w-3.5 h-3.5 mr-1.5" />
-                <span>Print / PDF Receipt</span>
+                <Printer className="w-3.5 h-3.5 mr-1.5 shrink-0" />
+                <span>Print Receipt</span>
               </Button>
               <Button
                 type="button"
@@ -709,8 +709,8 @@ export default function OrderTrackerPage({
                 variant="outline"
                 onClick={handleCopyReceipt}
               >
-                <Copy className="w-3.5 h-3.5 mr-1.5" />
-                <span>Copy Receipt</span>
+                <Copy className="w-3.5 h-3.5 mr-1.5 shrink-0" />
+                <span>Copy Text</span>
               </Button>
             </div>
           </div>

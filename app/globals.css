@@ -14,6 +14,12 @@
     --orange: #FFD3C2;
   }
 
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
   body {
     background-color: #F5F3EE;
     color: #0F0F0F;
