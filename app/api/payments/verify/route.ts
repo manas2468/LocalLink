@@ -163,7 +163,7 @@ export async function POST(req: NextRequest) {
 
       const secretToVerify =
         providerUsed === 'razorpay_route'
-          ? process.env.RAZORPAY_KEY_SECRET || ''
+          ? process.env.RAZORPAY_ROUTE_KEY_SECRET || ''
           : creds.razorpayKeySecret;
 
       if (!secretToVerify) {

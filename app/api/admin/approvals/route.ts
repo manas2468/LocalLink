@@ -109,7 +109,7 @@ export async function POST(req: NextRequest) {
       min_price_inr: parsed.data.minPriceInr ?? 499,
       approval_status: 'pending',
       is_published: false,
-      is_live: true,
+      is_live: false,
     });
 
     return NextResponse.json({

@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { getServiceRoleClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import { getDemoDatabase } from '@/lib/services/demo';
 import { getSessionFromRequest } from '@/lib/services/auth-server';
+import { getMerchantSubscriptionStatus } from '@/lib/engines/subscriptions';
 import { MODULE_REGISTRY } from '@/lib/modules/registry';
 import { INDUSTRY_PRESETS } from '@/lib/presets/presets';
 import { geocodeAddressServer } from '@/app/api/location/geocode/route';
@@ -92,6 +93,25 @@ function sanitizeSlug(raw: string): string {
 
 export async function POST(req: NextRequest) {
   try {
+    const session = getSessionFromRequest(req);
+    if (!session) {
+      return NextResponse.json(
+        { error: 'Please sign in as a business owner first.', code: 'AUTH_REQUIRED' },
+        { status: 401 }
+      );
+    }
+
+    const sub = await getMerchantSubscriptionStatus(session);
+    if (!sub.active) {
+      return NextResponse.json(
+        {
+          error: 'An active Snap Shopp Monthly or Yearly membership is required to create and publish a live site.',
+          code: 'SUBSCRIPTION_REQUIRED',
+        },
+        { status: 402 }
+      );
+    }
+
     const body = await req.json();
     const parsed = publishSchema.safeParse(body);
     if (!parsed.success) {
@@ -109,10 +129,9 @@ export async function POST(req: NextRequest) {
       ])
     );
     const finalCategories = derivedCats.length > 0 ? derivedCats : ['Featured'];
-    const session = getSessionFromRequest(req);
-    const ownerId = session?.userId || tInput.owner_id || null;
-    const ownerEmail = session?.email || tInput.email || undefined;
-    const ownerPhone = session?.phone || tInput.phone || undefined;
+    const ownerId = session.userId || tInput.owner_id || null;
+    const ownerEmail = session.email || tInput.email || undefined;
+    const ownerPhone = session.phone || tInput.phone || undefined;
     const preset = INDUSTRY_PRESETS.find((p) => p.id === tInput.preset_id);
 
     let slug = sanitizeSlug(tInput.slug);

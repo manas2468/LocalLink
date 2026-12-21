@@ -76,6 +76,14 @@ export default function AdminLivePage() {
   const [selectedMenuCat, setSelectedMenuCat] = useState<string>('All');
   const [newCategoryName, setNewCategoryName] = useState('');
   const [orders, setOrders] = useState<Order[]>([]);
+  const [subscription, setSubscription] = useState<{
+    active: boolean;
+    planId: string | null;
+    planName: string | null;
+    status: string;
+    expiresAt: string | null;
+    daysRemaining: number;
+  } | null>(null);
   const [dataSource, setDataSource] = useState<string>('loading');
   const [loading, setLoading] = useState(true);
 
@@ -153,6 +161,7 @@ export default function AdminLivePage() {
 
       setAuthChecked(true);
       setAuthUser(data.user || null);
+      setSubscription(data.subscription || null);
       setTenantsList(data.tenants || []);
       setTenant(data.tenant || null);
       setModules(data.modules || []);
@@ -257,6 +266,12 @@ export default function AdminLivePage() {
         is_live: nextLive,
       }),
     });
+    const data = await res.json().catch(() => null);
+    if (res.status === 402 || data?.code === 'SUBSCRIPTION_REQUIRED') {
+      toast.error(data?.error || 'Membership required to make your store live.');
+      router.push('/subscribe?next=/admin/live&reason=go_live');
+      return;
+    }
     if (res.ok) {
       setTenant({ ...tenant, is_live: nextLive });
       toast.success(
@@ -265,7 +280,7 @@ export default function AdminLivePage() {
           : 'Store PAUSED — storefront checkout temporarily disabled.'
       );
     } else {
-      toast.error('Failed to update live status');
+      toast.error(data?.error || 'Failed to update live status');
     }
   };
 
@@ -940,6 +955,33 @@ export default function AdminLivePage() {
             )}
           </div>
         </div>
+
+        {/* Merchant Membership Status Strip */}
+        {subscription && (
+          <div
+            className={`p-3 rounded-2xl border-[1.5px] border-[#0F0F0F] flex flex-wrap items-center justify-between gap-2 text-xs ${
+              subscription.active ? 'bg-[#C8F53C]/50' : 'bg-[#D9D2FF]'
+            }`}
+          >
+            <div className="font-semibold text-[#0F0F0F]">
+              {subscription.active ? (
+                <span>
+                  Membership: <b>{subscription.planName}</b> • {subscription.daysRemaining} day{subscription.daysRemaining === 1 ? '' : 's'} left
+                </span>
+              ) : (
+                <span>
+                  No active website membership • Subscribe (₹99/mo or ₹799/yr) to create or go live
+                </span>
+              )}
+            </div>
+            <Link
+              href="/subscribe?next=/admin/live"
+              className="px-3 py-1 rounded-full bg-[#0F0F0F] text-[#C8F53C] text-[11px] font-bold whitespace-nowrap"
+            >
+              {subscription.active ? 'Manage Plan' : 'Activate Plan →'}
+            </Link>
+          </div>
+        )}
 
         {/* Store Paused Banner */}
         {tenant && !tenant.is_live && (

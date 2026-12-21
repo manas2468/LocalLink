@@ -636,12 +636,12 @@ export async function createGatewayOrderForTenant(params: {
     }
   }
 
-  // Case 2: Platform Razorpay Route with Linked Account (acc_...) transfer directly to merchant
-  const platformKeyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '';
-  const platformSecret = process.env.RAZORPAY_KEY_SECRET || '';
-  if (creds.razorpayAccountId && platformKeyId && platformSecret && amount >= 100) {
+  // Case 2: Optional separate Razorpay Route Linked Account (never reuses platform subscription keys)
+  const routeKeyId = process.env.RAZORPAY_ROUTE_KEY_ID || '';
+  const routeSecret = process.env.RAZORPAY_ROUTE_KEY_SECRET || '';
+  if (creds.razorpayAccountId && routeKeyId && routeSecret && amount >= 100) {
     try {
-      const auth = Buffer.from(`${platformKeyId}:${platformSecret}`).toString('base64');
+      const auth = Buffer.from(`${routeKeyId}:${routeSecret}`).toString('base64');
       const res = await fetch('https://api.razorpay.com/v1/orders', {
         method: 'POST',
         headers: {
@@ -667,7 +667,7 @@ export async function createGatewayOrderForTenant(params: {
       if (res.ok && data?.id) {
         return {
           provider: 'razorpay_route',
-          razorpayKeyId: platformKeyId,
+          razorpayKeyId: routeKeyId,
           razorpayOrderId: data.id,
           upiUri: null,
           upiId: creds.upiId || null,

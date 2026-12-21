@@ -24,7 +24,7 @@ export function LandingFooter() {
                 Own a local business?
               </h2>
               <p className="text-sm sm:text-base text-[#CFCDC6] leading-relaxed">
-                Get a ready to use live site in just 67 seconds — with direct UPI checkout, QR posters, live customer notifications, and AI modules on Snap Shopp.
+                Get a ready to use live site in just 67 seconds — starting at just ₹99/month or ₹799/year (~₹67/mo). Free forever for visiting customers.
               </p>
             </div>
 
@@ -68,6 +68,7 @@ export function LandingFooter() {
                 <li><a href="#directory" className="hover:text-[#0F0F0F] transition-colors">Explore Local Shops</a></li>
                 <li><a href="#ai-finder" className="hover:text-[#0F0F0F] transition-colors">AI Local Finder</a></li>
                 <li><a href="#map" className="hover:text-[#0F0F0F] transition-colors">Nearby Map &amp; Directions</a></li>
+                <li><Link href="/subscribe" className="hover:text-[#0F0F0F] transition-colors">Membership Plans (₹99/mo)</Link></li>
                 <li><Link href="/onboarding/identity" className="hover:text-[#0F0F0F] transition-colors">Launch Your Shop</Link></li>
                 <li><Link href="/admin/live" className="hover:text-[#0F0F0F] transition-colors">Merchant Dashboard</Link></li>
               </ul>

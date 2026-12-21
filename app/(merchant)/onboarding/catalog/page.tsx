@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { SnapShoppLogo } from '@/components/shared/SnapShoppLogo';
 import { useOnboardingStore } from '@/stores/onboardingStore';
+import { useSubscriptionGuard } from '@/lib/hooks/useSubscriptionGuard';
 import { AiCatalogScanner } from '@/components/merchant/AiCatalogScanner';
 import { toast } from '@/stores/toastStore';
 import {
@@ -28,6 +29,7 @@ import {
 
 export default function CatalogPage() {
   const router = useRouter();
+  const { checking: subChecking, allowed: subAllowed } = useSubscriptionGuard('/onboarding/catalog');
   const store = useOnboardingStore();
 
   const initialSpaces: {
@@ -178,6 +180,12 @@ export default function CatalogPage() {
       });
 
       const data = await res.json();
+      if (res.status === 402 || data.code === 'SUBSCRIPTION_REQUIRED') {
+        setIsPublishing(false);
+        toast.error(data.error || 'Active membership required to launch your site.');
+        router.push('/subscribe?next=/onboarding/catalog&reason=required');
+        return;
+      }
       if (!res.ok || !data.success || !data.tenant) {
         throw new Error(data.error || 'Failed to publish storefront');
       }
@@ -202,6 +210,17 @@ export default function CatalogPage() {
       toast.error(e.message || 'Error publishing application');
     }
   };
+
+  if (subChecking || !subAllowed) {
+    return (
+      <div className="min-h-screen bg-[#F5F3EE] flex flex-col items-center justify-center p-8 gap-3 text-center">
+        <div className="w-8 h-8 rounded-full border-2 border-[#0F0F0F] border-t-transparent animate-spin" />
+        <span className="text-xs font-semibold text-[#5E5C56]">
+          Verifying Snap Shopp membership...
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F5F3EE] text-[#0F0F0F]">

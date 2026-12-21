@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { SnapShoppLogo } from '@/components/shared/SnapShoppLogo';
 import { useOnboardingStore } from '@/stores/onboardingStore';
+import { useSubscriptionGuard } from '@/lib/hooks/useSubscriptionGuard';
 import { MODULE_REGISTRY, ModuleGroup } from '@/lib/modules/registry';
 import { resolveModules, checkDisablingBlockers } from '@/lib/modules/resolve';
 import { INDUSTRY_PRESETS } from '@/lib/presets/presets';
@@ -39,6 +40,7 @@ const GROUPS: { key: string; label: string }[] = [
 
 export default function ModulesPage() {
   const router = useRouter();
+  const { checking: subChecking, allowed: subAllowed } = useSubscriptionGuard('/onboarding/modules');
   const store = useOnboardingStore();
 
   const [activeGroup, setActiveGroup] = useState('all');
@@ -111,6 +113,17 @@ export default function ModulesPage() {
       m.greatFor.toLowerCase().includes(search.toLowerCase());
     return matchesGroup && matchesSearch;
   });
+
+  if (subChecking || !subAllowed) {
+    return (
+      <div className="min-h-screen bg-[#F5F3EE] flex flex-col items-center justify-center p-8 gap-3 text-center">
+        <div className="w-8 h-8 rounded-full border-2 border-[#0F0F0F] border-t-transparent animate-spin" />
+        <span className="text-xs font-semibold text-[#5E5C56]">
+          Verifying Snap Shopp membership...
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F5F3EE] text-[#0F0F0F]">

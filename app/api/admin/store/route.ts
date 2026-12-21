@@ -20,14 +20,20 @@ import {
   saveMerchantPaymentCredentials,
   validateMerchantRazorpayKeys,
 } from '@/lib/engines/merchant-payments';
+import { getMerchantSubscriptionStatus } from '@/lib/engines/subscriptions';
+import { Tenant } from '@/types';
 
 export const dynamic = 'force-dynamic';
 
-async function verifyTenantOwnership(tenantId: string, session: SessionPayload): Promise<boolean> {
+async function findOwnedTenant(tenantId: string, session: SessionPayload): Promise<Tenant | null> {
   const { tenants } = await listTenantsFromSource({ includeUnapproved: true });
   const target = tenants.find((t) => t.id === tenantId);
-  if (!target) return false;
-  return isTenantOwnedBySession(target, session);
+  if (!target || !isTenantOwnedBySession(target, session)) return null;
+  return target;
+}
+
+async function verifyTenantOwnership(tenantId: string, session: SessionPayload): Promise<boolean> {
+  return Boolean(await findOwnedTenant(tenantId, session));
 }
 
 export async function GET(req: NextRequest) {
@@ -47,9 +53,11 @@ export async function GET(req: NextRequest) {
     const ownedTenants = tenants.filter((t) => isTenantOwnedBySession(t, session));
 
     if (ownedTenants.length === 0) {
+      const subscription = await getMerchantSubscriptionStatus(session);
       return NextResponse.json({
         authenticated: true,
         user: { userId: session.userId, email: session.email || null, phone: session.phone || null },
+        subscription,
         source,
         tenants: [],
         tenant: null,
@@ -133,9 +141,12 @@ export async function GET(req: NextRequest) {
     const productCats = products.map((p) => p.category).filter(Boolean);
     const categories = Array.from(new Set([...configuredCats, ...productCats]));
 
+    const subscription = await getMerchantSubscriptionStatus(session);
+
     return NextResponse.json({
       authenticated: true,
       user: { userId: session.userId, email: session.email || null, phone: session.phone || null },
+      subscription,
       source,
       tenants: ownedTenants.map((t) => ({ id: t.id, name: t.name, slug: t.slug, is_live: t.is_live })),
       tenant: activeTenant,
@@ -176,8 +187,8 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: 'action and tenantId are required' }, { status: 400 });
     }
 
-    const owns = await verifyTenantOwnership(tenantId, session);
-    if (!owns) {
+    const ownedTenant = await findOwnedTenant(tenantId, session);
+    if (!ownedTenant) {
       return NextResponse.json(
         { error: 'Forbidden: you do not own this business' },
         { status: 403 }
@@ -201,7 +212,21 @@ export async function PATCH(req: NextRequest) {
       if (typeof body.brand_color === 'string') patch.brand_color = body.brand_color.trim();
       if (typeof body.cover_url === 'string') patch.cover_url = body.cover_url.trim() || null;
       if (typeof body.logo_url === 'string') patch.logo_url = body.logo_url.trim() || null;
-      if (typeof body.is_live === 'boolean') patch.is_live = body.is_live;
+      if (typeof body.is_live === 'boolean') {
+        if (body.is_live === true && !ownedTenant.is_live) {
+          const sub = await getMerchantSubscriptionStatus(session);
+          if (!sub.active) {
+            return NextResponse.json(
+              {
+                error: 'An active Snap Shopp Monthly or Yearly membership is required to make your store live.',
+                code: 'SUBSCRIPTION_REQUIRED',
+              },
+              { status: 402 }
+            );
+          }
+        }
+        patch.is_live = body.is_live;
+      }
       patch.updated_at = new Date().toISOString();
 
       if (client) {

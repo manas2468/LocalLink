@@ -41,6 +41,16 @@ export default function SignupPage() {
 
   const [rawPhone, setRawPhone] = useState(phone || '');
   const [selectedCountry, setSelectedCountry] = useState(countryCode || '+91');
+  const [nextTarget, setNextTarget] = useState('/subscribe?next=/onboarding/identity');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const p = new URLSearchParams(window.location.search).get('next');
+      if (p && p.startsWith('/') && !p.startsWith('//')) {
+        setNextTarget(p);
+      }
+    }
+  }, []);
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [previewOtpCode, setPreviewOtpCode] = useState<string | null>(null);
@@ -154,7 +164,7 @@ export default function SignupPage() {
         setAuthUser({ userId: res.userId || null });
         setVerified(true);
         toast.success('Mobile verified & merchant profile saved!');
-        router.push('/onboarding/identity');
+        router.push(nextTarget);
       } else {
         const nextAttempts = attempts + 1;
         setAttempts(nextAttempts);
@@ -175,14 +185,14 @@ export default function SignupPage() {
   const handleGoogleAuth = async () => {
     setIsVerifying(true);
     try {
-      const res = await authService.signInWithGoogle();
+      const res = await authService.signInWithGoogle(nextTarget);
       if (res.redirected) {
         return; // Browser redirecting to Google OAuth
       }
       if (res.success) {
         setVerified(true);
         toast.success('Signed in with Google!');
-        router.push('/onboarding/identity');
+        router.push(nextTarget);
         return;
       }
       if (res.providerDisabled) {
@@ -222,7 +232,7 @@ export default function SignupPage() {
       setAuthUser({ userId: data.userId, email: data.email });
       setVerified(true);
       toast.success(`Signed in as ${data.email}!`);
-      router.push('/onboarding/identity');
+      router.push(nextTarget);
     } catch {
       toast.error('Network error during sign-in');
     } finally {
@@ -244,7 +254,7 @@ export default function SignupPage() {
           Get a ready to use live site in just 67 seconds.
         </h1>
         <p className="text-xs text-[#55554F] font-medium">
-          Shop in a snap. No App Store fees. No 30% aggregator commissions.
+          Shop in a snap. Visiting customers browse FREE • Minimal Monthly (₹99) or Yearly (₹799) membership for store owners.
         </p>
       </div>
 

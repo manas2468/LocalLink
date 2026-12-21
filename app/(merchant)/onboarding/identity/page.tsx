@@ -15,6 +15,7 @@ import { ImageUploadField } from '@/components/merchant/ImageUploadField';
 import { ExactLocationPicker } from '@/components/merchant/ExactLocationPicker';
 import { parseCoordinatesFromMapsInput } from '@/lib/utils/location';
 import { useOnboardingStore } from '@/stores/onboardingStore';
+import { useSubscriptionGuard } from '@/lib/hooks/useSubscriptionGuard';
 import { INDUSTRY_PRESETS, IndustryPreset } from '@/lib/presets/presets';
 import { matchBusinessDescription } from '@/lib/presets/matcher';
 import { getTenantService } from '@/lib/services/factory';
@@ -29,6 +30,7 @@ import {
 
 export default function IdentityPage() {
   const router = useRouter();
+  const { checking: subChecking, allowed: subAllowed } = useSubscriptionGuard('/onboarding/identity');
   const tenantService = getTenantService();
   const store = useOnboardingStore();
 
@@ -206,6 +208,17 @@ export default function IdentityPage() {
       p.label.toLowerCase().includes(presetSearch.toLowerCase()) ||
       p.searchKeywords.some((kw) => kw.includes(presetSearch.toLowerCase()))
   );
+
+  if (subChecking || !subAllowed) {
+    return (
+      <div className="min-h-screen bg-[#F5F3EE] flex flex-col items-center justify-center p-8 gap-3 text-center">
+        <div className="w-8 h-8 rounded-full border-2 border-[#0F0F0F] border-t-transparent animate-spin" />
+        <span className="text-xs font-semibold text-[#5E5C56]">
+          Verifying Snap Shopp membership...
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F5F3EE] text-[#0F0F0F]">
