@@ -240,11 +240,11 @@ export default function SignupPage() {
         <Link href="/">
           <SnapShoppLogo size="lg" />
         </Link>
-        <h1 className="font-display font-bold text-2xl text-[#0F0F0F] tracking-[-0.03em] mt-2">
-          Launch Your Store Website in 90 Seconds
+        <h1 className="font-display font-bold text-xl sm:text-2xl text-[#0F0F0F] tracking-[-0.03em] mt-2">
+          Get a ready to use live site in just 67 seconds.
         </h1>
         <p className="text-xs text-[#55554F] font-medium">
-          No App Store fees. No 30% aggregator commissions.
+          Shop in a snap. No App Store fees. No 30% aggregator commissions.
         </p>
       </div>
 

@@ -37,16 +37,20 @@ export function LandingHero({
         <div className="flex flex-col lg:flex-row items-center gap-7 sm:gap-10 lg:gap-12">
           {/* Left Copy & Search */}
           <div className="flex-1 min-w-0 flex flex-col items-start gap-4 sm:gap-5 w-full">
-            <span className="inline-flex items-center h-8 sm:h-9 px-3 sm:px-3.5 rounded-full border-[1.5px] border-[#0F0F0F] bg-white text-[11px] sm:text-sm font-semibold text-[#0F0F0F]">
-              Local, for everyone • 0% Commission
+            <span className="inline-flex items-center h-8 sm:h-9 px-3 sm:px-3.5 rounded-full border-[1.5px] border-[#0F0F0F] bg-[#C8F53C] text-[11px] sm:text-sm font-bold text-[#0F0F0F]">
+              ⚡ Shop in a Snap • 0% Commission
             </span>
 
             <h1 className="font-display font-bold text-[2.1rem] sm:text-6xl text-[#0F0F0F] tracking-[-0.045em] leading-[1.04]">
               Your business. Your website. One tap.
             </h1>
 
-            <p className="text-sm sm:text-lg text-[#3B3B37] leading-relaxed max-w-xl">
-              Every local shop, salon, cafe, studio, and clinic gets its own installable website and AI dashboard on <b>Snap Shopp</b>. Customers discover, book, and pay directly in one place.
+            <p className="text-base sm:text-xl font-bold text-[#0F0F0F] tracking-tight leading-snug max-w-xl">
+              Get a ready to use live site in just 67 seconds.
+            </p>
+
+            <p className="text-sm sm:text-base text-[#3B3B37] leading-relaxed max-w-xl">
+              Every local shop, salon, cafe, and clinic gets an installable website, QR kit, and AI dashboard on <b>Snap Shopp</b>. Customers discover, book, and pay directly in one place.
             </p>
 
             {/* Primary CTAs */}
@@ -101,7 +105,7 @@ export function LandingHero({
               className="aspect-[1/1.02] sm:aspect-[1/1.05] rounded-[22px] sm:rounded-[28px] bg-[#C8F53C] border-[1.5px] border-[#0F0F0F] p-3.5 sm:p-5 flex flex-col justify-between text-left hover:-translate-y-1 transition-transform"
             >
               <span className="self-start px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#0F0F0F] text-[#C8F53C] text-[10px] sm:text-[11px] font-bold">
-                Cafes &amp; Studios
+                Cafes &amp; Eats
               </span>
               <span className="font-display font-bold text-2xl sm:text-4xl tracking-[-0.04em] text-[#0F0F0F]">
                 Chai
@@ -191,9 +195,9 @@ export function LandingHero({
             <span className="text-[11px] text-[#3B3B37]">Direct to merchant</span>
           </div>
           <div className="flex flex-col items-start p-4 bg-white rounded-[20px] border-[1.5px] border-[#0F0F0F]">
-            <span className="font-display font-bold text-[#0F0F0F] text-xl">Instant</span>
-            <span className="text-xs font-bold text-[#0F0F0F] mt-0.5">UPI &amp; Card Pay</span>
-            <span className="text-[11px] text-[#55554F]">Direct bank payout</span>
+            <span className="font-display font-bold text-[#0F0F0F] text-xl">67s</span>
+            <span className="text-xs font-bold text-[#0F0F0F] mt-0.5">Live Website</span>
+            <span className="text-[11px] text-[#55554F]">Ready to use fast</span>
           </div>
           <div className="flex flex-col items-start p-4 bg-[#D9D2FF] rounded-[20px] border-[1.5px] border-[#0F0F0F]">
             <span className="font-display font-bold text-[#0F0F0F] text-xl">PWA</span>
@@ -201,7 +205,7 @@ export function LandingHero({
             <span className="text-[11px] text-[#3B3B37]">Install with 1 click</span>
           </div>
           <div className="flex flex-col items-start p-4 bg-[#FFD3C2] rounded-[20px] border-[1.5px] border-[#0F0F0F]">
-            <span className="font-display font-bold text-[#0F0F0F] text-xl">AI Studio</span>
+            <span className="font-display font-bold text-[#0F0F0F] text-xl">AI Tools</span>
             <span className="text-xs font-bold text-[#0F0F0F] mt-0.5">Custom Modules</span>
             <span className="text-[11px] text-[#3B3B37]">Build any feature</span>
           </div>

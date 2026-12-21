@@ -29,8 +29,9 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Snap Shopp — Your Local Business Website & Booking App',
-  description: 'Installable PWA marketplace and storefront builder for local businesses, shops, salons, cafes, clinics, and services.',
+  title: 'Snap Shopp — Get a Ready to Use Live Site in Just 67 Seconds',
+  description:
+    'Shop in a snap. Get a ready to use live site in just 67 seconds — installable PWA marketplace and storefront builder for local businesses, shops, salons, cafes, clinics, and services.',
   manifest: '/manifest.json',
   icons: {
     icon: '/icons/icon-192.png',

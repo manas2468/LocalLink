@@ -18,13 +18,13 @@ export function LandingFooter() {
             <div className="flex flex-col gap-3 max-w-2xl">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#C8F53C] text-[#0F0F0F] text-xs font-bold w-fit">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Launch in 90 Seconds</span>
+                <span>Live Site in 67 Seconds</span>
               </div>
               <h2 className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.035em] leading-[1.1]">
                 Own a local business?
               </h2>
               <p className="text-sm sm:text-base text-[#CFCDC6] leading-relaxed">
-                Get your own website, direct UPI checkout, QR posters, live customer notifications, and AI modules on Snap Shopp today.
+                Get a ready to use live site in just 67 seconds — with direct UPI checkout, QR posters, live customer notifications, and AI modules on Snap Shopp.
               </p>
             </div>
 
@@ -54,7 +54,7 @@ export function LandingFooter() {
             <div className="flex flex-col gap-3">
               <SnapShoppLogo size="md" />
               <p className="text-[#55554F] text-xs leading-relaxed">
-                Local, for everyone. The direct operating system for shops, cafes, clinics, salons, and local services.
+                Shop in a snap. Get a ready to use live site in just 67 seconds — direct commerce for shops, cafes, clinics, salons, and local services.
               </p>
               <div className="inline-flex items-center gap-2 text-[#0F0F0F] font-semibold text-[11px] bg-[#C8F53C] border border-[#0F0F0F] px-2.5 py-1 rounded-full w-fit mt-1">
                 <span className="w-2 h-2 rounded-full bg-[#0F0F0F]"></span>
@@ -100,7 +100,7 @@ export function LandingFooter() {
           </div>
 
           <div className="pt-6 border-t border-[#CFC7B4] flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#55554F]">
-            <span>© 2026 Snap Shopp. Local, for everyone. Zero Commission Commerce.</span>
+            <span>© 2026 Snap Shopp. Shop in a snap • Get a ready to use live site in just 67 seconds.</span>
             <div className="flex items-center gap-4">
               <a href="/manifest.json" className="hover:text-[#0F0F0F] transition-colors font-semibold">Web App Manifest</a>
               <span>•</span>

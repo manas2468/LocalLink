@@ -3,9 +3,10 @@
 // Safe for Next.js App Router: never caches /_next/ or stale HTML.
 // ============================================================
 
-const CACHE_NAME = 'locallink-v3';
+const CACHE_NAME = 'snapshopp-v4';
 const STATIC_ASSETS = [
   '/manifest.json',
+  '/images/snap-shopp-logo.jpg',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
 ];

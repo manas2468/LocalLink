@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Snap Shopp — Direct Local Commerce & Booking",
+  "name": "Snap Shopp — Live Site in Just 67 Seconds",
   "short_name": "Snap Shopp",
-  "description": "Installable PWA marketplace and storefront platform for local shops, cafes, clinics, salons, and services.",
+  "description": "Shop in a snap. Get a ready to use live site in just 67 seconds — installable PWA marketplace and storefront platform for local shops and services.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
