@@ -90,6 +90,7 @@ export interface MerchantSubscriptionStatusView {
   startsAt: string | null;
   expiresAt: string | null;
   daysRemaining: number;
+  paymentId?: string | null;
 }
 
 interface PendingOrderIntent {
@@ -244,6 +245,7 @@ function toStatusView(
     startsAt: sub.startsAt,
     expiresAt: sub.expiresAt,
     daysRemaining: active ? Math.ceil(msLeft / (1000 * 60 * 60 * 24)) : 0,
+    paymentId: sub.razorpayPaymentId || null,
   };
 }
 
@@ -295,6 +297,179 @@ async function readUserMeta(userId: string): Promise<{
   }
 }
 
+async function persistActivatedSubscriptionRecord(
+  session: SessionPayload,
+  userMeta: Awaited<ReturnType<typeof readUserMeta>>,
+  existingExpiresAt: string | null,
+  input: {
+    planId: SubscriptionPlanId;
+    razorpayOrderId: string;
+    razorpayPaymentId: string;
+  }
+): Promise<MerchantSubscriptionStatusView> {
+  const plan = SUBSCRIPTION_PLANS[input.planId];
+  const { startsAt, expiresAt } = computeSubscriptionPeriod(plan.id, existingExpiresAt);
+
+  const baseRecord: Omit<MerchantSubscriptionRecord, 'integrityTag'> = {
+    id: crypto.randomUUID(),
+    userId: session.userId,
+    email: session.email || null,
+    phone: session.phone || null,
+    planId: plan.id,
+    planName: plan.name,
+    status: 'active',
+    amountPaise: plan.amountPaise,
+    currency: 'INR',
+    razorpayOrderId: input.razorpayOrderId,
+    razorpayPaymentId: input.razorpayPaymentId,
+    startsAt,
+    expiresAt,
+  };
+  const signedRecord: MerchantSubscriptionRecord = {
+    ...baseRecord,
+    integrityTag: signSubscriptionRecordTag(baseRecord),
+  };
+
+  if (useLiveSupabase()) {
+    const client = getServiceRoleClient();
+    const { error: insertErr } = await client.from('merchant_subscriptions').insert({
+      user_id: session.userId,
+      email: session.email || null,
+      phone: session.phone || null,
+      plan_id: plan.id,
+      status: 'active',
+      amount_paise: plan.amountPaise,
+      currency: 'INR',
+      razorpay_order_id: input.razorpayOrderId,
+      razorpay_payment_id: input.razorpayPaymentId,
+      starts_at: startsAt,
+      expires_at: expiresAt,
+    });
+
+    await client
+      .from('subscription_payment_intents')
+      .update({ status: 'paid' })
+      .eq('razorpay_order_id', input.razorpayOrderId)
+      .then(() => null, () => null);
+
+    const { error: metaErr } = await client.auth.admin.updateUserById(session.userId, {
+      app_metadata: {
+        ...userMeta.appMeta,
+        snapshopp_subscription: signedRecord,
+        snapshopp_used_payments: {
+          ...userMeta.usedPayments,
+          [input.razorpayPaymentId]: true,
+        },
+        snapshopp_pending_sub_order: null,
+      },
+    });
+
+    if (insertErr && metaErr) {
+      throw new Error('Payment verified, but failed to persist subscription. Contact support with your payment ID.');
+    }
+  } else {
+    const mem = getSubMemState();
+    mem.subsByUser[session.userId] = signedRecord;
+    mem.usedPayments[input.razorpayPaymentId] = session.userId;
+    delete mem.intents[input.razorpayOrderId];
+  }
+
+  return toStatusView(signedRecord);
+}
+
+async function syncPendingSubscriptionIfPaid(
+  session: SessionPayload,
+  userMeta: Awaited<ReturnType<typeof readUserMeta>>
+): Promise<MerchantSubscriptionStatusView | null> {
+  const pending = userMeta.pendingIntent;
+  if (!pending?.razorpayOrderId) return null;
+  const creds = getPlatformSubscriptionRazorpayCredentials();
+  if (!creds.configured) return null;
+
+  try {
+    const authHeader = Buffer.from(`${creds.keyId}:${creds.keySecret}`).toString('base64');
+    const [orderRes, paysRes] = await Promise.all([
+      fetch(`https://api.razorpay.com/v1/orders/${encodeURIComponent(pending.razorpayOrderId)}`, {
+        method: 'GET',
+        headers: { Authorization: `Basic ${authHeader}` },
+        cache: 'no-store',
+      }),
+      fetch(`https://api.razorpay.com/v1/orders/${encodeURIComponent(pending.razorpayOrderId)}/payments`, {
+        method: 'GET',
+        headers: { Authorization: `Basic ${authHeader}` },
+        cache: 'no-store',
+      }),
+    ]);
+
+    if (!orderRes.ok || !paysRes.ok) return null;
+    const orderJson = await orderRes.json();
+    const paysJson = await paysRes.json();
+    const notes = orderJson?.notes || {};
+    const plan = SUBSCRIPTION_PLANS[pending.planId];
+    if (!plan) return null;
+
+    if (
+      notes.scope !== 'snapshopp_membership' ||
+      String(notes.snapshopp_user_id || '') !== session.userId ||
+      String(notes.plan_id || '') !== plan.id ||
+      !verifyOrderIntegrityNote(
+        {
+          userId: session.userId,
+          planId: plan.id,
+          amountPaise: plan.amountPaise,
+          nonce: String(notes.nonce || ''),
+        },
+        String(notes.integrity_sig || '')
+      )
+    ) {
+      return null;
+    }
+
+    const items = Array.isArray(paysJson?.items) ? paysJson.items : [];
+    const candidate = items.find(
+      (p: any) =>
+        p?.order_id === pending.razorpayOrderId &&
+        p?.currency === 'INR' &&
+        Number(p?.amount) >= plan.amountPaise &&
+        ['captured', 'authorized'].includes(String(p?.status || '').toLowerCase()) &&
+        !userMeta.usedPayments[String(p?.id || '')]
+    );
+
+    if (!candidate?.id) return null;
+
+    let finalPayStatus = String(candidate.status || '').toLowerCase();
+    if (finalPayStatus === 'authorized') {
+      const capRes = await fetch(
+        `https://api.razorpay.com/v1/payments/${encodeURIComponent(String(candidate.id))}/capture`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Basic ${authHeader}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ amount: plan.amountPaise, currency: 'INR' }),
+        }
+      );
+      const capJson = await capRes.json().catch(() => null);
+      if (capRes.ok && capJson?.status) {
+        finalPayStatus = String(capJson.status).toLowerCase();
+      }
+    }
+
+    if (finalPayStatus !== 'captured') return null;
+
+    const currentExp =
+      userMeta.sub && isSubscriptionCurrentlyActive(userMeta.sub) ? userMeta.sub.expiresAt : null;
+    return await persistActivatedSubscriptionRecord(session, userMeta, currentExp, {
+      planId: plan.id,
+      razorpayOrderId: pending.razorpayOrderId,
+      razorpayPaymentId: String(candidate.id),
+    });
+  } catch {
+    return null;
+  }
+}
+
 export async function getMerchantSubscriptionStatus(
   session: SessionPayload
 ): Promise<MerchantSubscriptionStatusView> {
@@ -326,7 +501,8 @@ export async function getMerchantSubscriptionStatus(
           startsAt: row.starts_at,
           expiresAt: row.expires_at,
         };
-        return toStatusView(mapped);
+        const view = toStatusView(mapped);
+        if (view.active) return view;
       }
     } catch {
       // Fall through cleanly to auth.admin app_metadata check
@@ -334,7 +510,12 @@ export async function getMerchantSubscriptionStatus(
   }
 
   const meta = await readUserMeta(session.userId);
-  return toStatusView(meta.sub);
+  const currentView = toStatusView(meta.sub);
+  if (!currentView.active && meta.pendingIntent) {
+    const recovered = await syncPendingSubscriptionIfPaid(session, meta);
+    if (recovered) return recovered;
+  }
+  return currentView;
 }
 
 export async function createMerchantSubscriptionOrder(
@@ -576,77 +757,11 @@ export async function verifyAndActivateMerchantSubscription(
   }
 
   // 4. Activate subscription cleanly
-  const currentStatus = await getMerchantSubscriptionStatus(session);
-  const { startsAt, expiresAt } = computeSubscriptionPeriod(
-    plan.id,
-    currentStatus.active ? currentStatus.expiresAt : null
-  );
-
-  const baseRecord: Omit<MerchantSubscriptionRecord, 'integrityTag'> = {
-    id: crypto.randomUUID(),
-    userId: session.userId,
-    email: session.email || null,
-    phone: session.phone || null,
+  const currentExp =
+    userMeta.sub && isSubscriptionCurrentlyActive(userMeta.sub) ? userMeta.sub.expiresAt : null;
+  return persistActivatedSubscriptionRecord(session, userMeta, currentExp, {
     planId: plan.id,
-    planName: plan.name,
-    status: 'active',
-    amountPaise: plan.amountPaise,
-    currency: 'INR',
     razorpayOrderId: input.razorpayOrderId,
     razorpayPaymentId: input.razorpayPaymentId,
-    startsAt,
-    expiresAt,
-  };
-  const signedRecord: MerchantSubscriptionRecord = {
-    ...baseRecord,
-    integrityTag: signSubscriptionRecordTag(baseRecord),
-  };
-
-  if (useLiveSupabase()) {
-    const client = getServiceRoleClient();
-    const { error: insertErr } = await client
-      .from('merchant_subscriptions')
-      .insert({
-        user_id: session.userId,
-        email: session.email || null,
-        phone: session.phone || null,
-        plan_id: plan.id,
-        status: 'active',
-        amount_paise: plan.amountPaise,
-        currency: 'INR',
-        razorpay_order_id: input.razorpayOrderId,
-        razorpay_payment_id: input.razorpayPaymentId,
-        starts_at: startsAt,
-        expires_at: expiresAt,
-      });
-
-    await client
-      .from('subscription_payment_intents')
-      .update({ status: 'paid' })
-      .eq('razorpay_order_id', input.razorpayOrderId)
-      .then(() => null, () => null);
-
-    const { error: metaErr } = await client.auth.admin.updateUserById(session.userId, {
-      app_metadata: {
-        ...userMeta.appMeta,
-        snapshopp_subscription: signedRecord,
-        snapshopp_used_payments: {
-          ...userMeta.usedPayments,
-          [input.razorpayPaymentId]: true,
-        },
-        snapshopp_pending_sub_order: null,
-      },
-    });
-
-    if (insertErr && metaErr) {
-      throw new Error('Payment verified, but failed to persist subscription. Contact support with your payment ID.');
-    }
-  } else {
-    const mem = getSubMemState();
-    mem.subsByUser[session.userId] = signedRecord;
-    mem.usedPayments[input.razorpayPaymentId] = session.userId;
-    delete mem.intents[input.razorpayOrderId];
-  }
-
-  return toStatusView(signedRecord);
+  });
 }

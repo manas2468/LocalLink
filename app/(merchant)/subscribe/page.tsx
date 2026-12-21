@@ -58,6 +58,7 @@ export default function SubscribePage() {
   const [gatewayReady, setGatewayReady] = useState(false);
   const [subscription, setSubscription] = useState<MerchantSubscriptionStatusView | null>(null);
   const [payingPlan, setPayingPlan] = useState<SubscriptionPlanId | null>(null);
+  const [justActivated, setJustActivated] = useState(false);
   const [nextPath, setNextPath] = useState('/onboarding/identity');
   const [reasonRequired, setReasonRequired] = useState(false);
 
@@ -152,8 +153,9 @@ export default function SubscribePage() {
             }
 
             setSubscription(verifyData.subscription);
-            toast.success('Membership activated! Taking you to your store builder...');
-            router.push(nextPath);
+            setJustActivated(true);
+            setPayingPlan(null);
+            toast.success('Membership activated! Click below to launch your live site.');
           } catch (err: any) {
             toast.error(err?.message || 'Verification failed');
             setPayingPlan(null);
@@ -226,7 +228,7 @@ export default function SubscribePage() {
               </div>
               <div>
                 <div className="text-xs font-extrabold uppercase tracking-wider text-[#0F0F0F]">
-                  Active Membership • {subscription.planName}
+                  {justActivated ? '✓ Payment Confirmed — Active Membership' : 'Active Membership'} • {subscription.planName}
                 </div>
                 <div className="text-sm font-bold text-[#0F0F0F] mt-0.5">
                   Valid for {subscription.daysRemaining} more day{subscription.daysRemaining === 1 ? '' : 's'}
@@ -234,8 +236,11 @@ export default function SubscribePage() {
                     ? ` (until ${new Date(subscription.expiresAt).toLocaleDateString('en-IN')})`
                     : ''}
                 </div>
-                <div className="text-[11px] font-medium text-[#0F0F0F]/80 mt-0.5">
-                  Account: {userLabel || 'Verified Merchant'}
+                <div className="text-[11px] font-medium text-[#0F0F0F]/80 mt-0.5 flex flex-wrap gap-x-2">
+                  <span>Account: {userLabel || 'Verified Merchant'}</span>
+                  {subscription.paymentId && (
+                    <span className="font-mono">• Payment ID: {subscription.paymentId}</span>
+                  )}
                 </div>
               </div>
             </div>
@@ -244,10 +249,10 @@ export default function SubscribePage() {
               <Button
                 variant="secondary"
                 size="sm"
-                onClick={() => router.push('/onboarding/identity')}
+                onClick={() => router.push(nextPath)}
               >
                 <Store className="w-3.5 h-3.5 mr-1.5" />
-                <span>Create Website →</span>
+                <span>{nextPath === '/admin/live' ? 'Go to Merchant Portal →' : 'Create Website →'}</span>
               </Button>
               <Button
                 variant="outline"
@@ -257,6 +262,21 @@ export default function SubscribePage() {
                 Open Portal
               </Button>
             </div>
+          </div>
+        )}
+
+        {!loading && authenticated && !subscription?.active && (
+          <div className="p-3.5 rounded-2xl bg-white border-[1.5px] border-[#0F0F0F]/25 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-[#5E5C56]">
+              Signed in as <b className="text-[#0F0F0F]">{userLabel || 'Merchant'}</b>. Already paid via UPI?
+            </span>
+            <button
+              type="button"
+              onClick={loadStatus}
+              className="px-3 py-1 rounded-full bg-[#F5F3EE] border-[1.5px] border-[#0F0F0F] font-bold text-[11px] text-[#0F0F0F] hover:bg-[#C8F53C]"
+            >
+              Re-check Payment Status
+            </button>
           </div>
         )}
 
