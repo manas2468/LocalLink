@@ -38,6 +38,12 @@ export default function AuthCallbackPage() {
           throw new Error('Could not complete Google sign-in session.');
         }
 
+        const rawNext = params.get('next');
+        const nextDest =
+          rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//')
+            ? rawNext
+            : '/onboarding/identity';
+
         await fetch('/api/auth/session', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -45,6 +51,7 @@ export default function AuthCallbackPage() {
             userId: user.id,
             email: user.email,
             displayName: user.user_metadata?.full_name || user.email?.split('@')[0],
+            accessToken: data.session?.access_token,
           }),
         });
 
@@ -52,7 +59,7 @@ export default function AuthCallbackPage() {
           setAuthUser({ userId: user.id, email: user.email || '' });
           setVerified(true);
           toast.success('Signed in with Google!');
-          router.replace('/onboarding/identity');
+          router.replace(nextDest);
         }
       } catch (err: any) {
         if (!cancelled) {

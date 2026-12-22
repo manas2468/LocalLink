@@ -12,7 +12,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSessionFromRequest } from '@/lib/services/auth-server';
 
 const ADMIN_COOKIE_NAME = 'snapshopp_super_admin';
-const DEFAULT_ADMIN_EMAILS = ['manasdipakkhadke@gmail.com', 'manaskhadke04@gmail.com'];
+const DEFAULT_ADMIN_EMAILS = ['manaskhadke04@gmail.com'];
 
 function getAdminSigningSecret(): string {
   return (

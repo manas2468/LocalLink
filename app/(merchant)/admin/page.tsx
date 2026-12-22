@@ -291,13 +291,21 @@ export default function SuperAdminPage() {
               </div>
             </div>
 
-            <Link
-              href="/auth/login?next=/admin"
-              className="w-full min-h-[46px] rounded-full bg-[#C8F53C] hover:bg-[#b8e62c] border-[1.5px] border-[#0F0F0F] text-[#0F0F0F] font-bold text-sm flex items-center justify-center gap-2"
-            >
-              <ShieldCheck className="w-4 h-4" />
-              <span>Sign in with Owner Gmail →</span>
-            </Link>
+            <div className="flex flex-col gap-2">
+              <a
+                href="/api/auth/google?next=/admin"
+                className="w-full min-h-[46px] rounded-full bg-[#C8F53C] hover:bg-[#b8e62c] border-[1.5px] border-[#0F0F0F] text-[#0F0F0F] font-bold text-sm flex items-center justify-center gap-2"
+              >
+                <ShieldCheck className="w-4 h-4" />
+                <span>Sign in with Owner Google →</span>
+              </a>
+              <Link
+                href="/auth/login?next=/admin"
+                className="w-full min-h-[40px] rounded-full bg-[#F5F3EE] hover:bg-[#EDE9DE] border border-[#0F0F0F]/25 text-[#0F0F0F] font-semibold text-xs flex items-center justify-center gap-1.5"
+              >
+                <span>Or sign in via Merchant Account</span>
+              </Link>
+            </div>
 
             {pinEnabled && (
               <>

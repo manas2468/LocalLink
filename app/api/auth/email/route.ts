@@ -7,6 +7,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { attachSessionCookie, ensureSupabaseProfile } from '@/lib/services/auth-server';
+import { isSuperAdminEmail } from '@/lib/services/admin-auth';
 
 const emailAuthSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
@@ -25,6 +26,16 @@ export async function POST(req: NextRequest) {
     }
 
     const email = parsed.data.email.trim().toLowerCase();
+    if (isSuperAdminEmail(email)) {
+      return NextResponse.json(
+        {
+          error:
+            'Website owner account must sign in with verified Google OAuth or the Super Admin Passcode at /admin.',
+        },
+        { status: 403 }
+      );
+    }
+
     const profile = await ensureSupabaseProfile({
       email,
       displayName: parsed.data.displayName?.trim() || email.split('@')[0],

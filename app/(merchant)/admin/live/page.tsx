@@ -65,6 +65,7 @@ export default function AdminLivePage() {
 
   const [tenantsList, setTenantsList] = useState<TenantSummary[]>([]);
   const [authUser, setAuthUser] = useState<{ userId: string; email: string | null; phone: string | null } | null>(null);
+  const [isPlatformOwner, setIsPlatformOwner] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
   const [tenant, setTenant] = useState<Tenant | null>(null);
   const [modules, setModules] = useState<TenantModule[]>([]);
@@ -194,6 +195,7 @@ export default function AdminLivePage() {
 
       setAuthChecked(true);
       setAuthUser(data.user || null);
+      setIsPlatformOwner(Boolean(data.isPlatformOwner));
       setSubscription(data.subscription || null);
       setTenantsList(data.tenants || []);
       setTenant(data.tenant || null);
@@ -888,6 +890,14 @@ export default function AdminLivePage() {
           >
             Launch Your First Store →
           </Button>
+          {isPlatformOwner && (
+            <Link
+              href="/admin"
+              className="w-full min-h-[42px] rounded-full bg-[#0F0F0F] text-[#C8F53C] border-[1.5px] border-[#0F0F0F] text-xs font-bold flex items-center justify-center gap-1.5"
+            >
+              Open Website Owner Admin (/admin) →
+            </Link>
+          )}
           <button
             type="button"
             onClick={handleLogout}
@@ -908,8 +918,16 @@ export default function AdminLivePage() {
           <SnapShoppLogo size="sm" />
         </Link>
         <div className="flex items-center gap-2 text-xs font-bold shrink-0">
+          {isPlatformOwner && (
+            <Link
+              href="/admin"
+              className="px-2.5 sm:px-3 py-1 rounded-full bg-[#0F0F0F] text-[#C8F53C] border-[1.5px] border-[#0F0F0F] text-[10px] sm:text-[11px] whitespace-nowrap hover:opacity-90"
+            >
+              Website Admin →
+            </Link>
+          )}
           <span className="px-2.5 sm:px-3 py-1 rounded-full bg-[#C8F53C] border-[1.5px] border-[#0F0F0F] text-[10px] sm:text-[11px] whitespace-nowrap">
-            Merchant Portal
+            {isPlatformOwner ? 'Owner Portal' : 'Merchant Portal'}
           </span>
         </div>
       </header>
@@ -993,6 +1011,37 @@ export default function AdminLivePage() {
                   <span>Open Storefront</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </Link>
+
+                {!confirmDeleteStore ? (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteStore(true)}
+                    title="Delete this store"
+                    className="inline-flex items-center gap-1 px-3 py-2 rounded-full bg-[#FFF5F5] border-[1.5px] border-[#DC2626] hover:bg-[#FEE2E2] text-xs font-bold text-[#DC2626] whitespace-nowrap cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete Store</span>
+                  </button>
+                ) : (
+                  <div className="inline-flex items-center gap-1.5 flex-wrap">
+                    <button
+                      type="button"
+                      disabled={deletingStore}
+                      onClick={handleDeleteStore}
+                      className="px-3 py-2 rounded-full bg-[#DC2626] text-white border-[1.5px] border-[#0F0F0F] hover:bg-[#B91C1C] text-xs font-bold whitespace-nowrap disabled:opacity-60 cursor-pointer"
+                    >
+                      {deletingStore ? 'Deleting...' : 'Confirm Delete'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={deletingStore}
+                      onClick={() => setConfirmDeleteStore(false)}
+                      className="px-2.5 py-2 rounded-full bg-white text-[#0F0F0F] border-[1.5px] border-[#0F0F0F] hover:bg-[#EDE9DE] text-xs font-bold whitespace-nowrap cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                )}
 
                 <button
                   type="button"

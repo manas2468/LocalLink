@@ -18,6 +18,7 @@ import {
   Plus,
   ExternalLink,
   RefreshCw,
+  Trash2,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -60,6 +61,7 @@ export default function AdminApprovalsPage() {
   const [filter, setFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
 
   // Quick submit form state
@@ -135,6 +137,27 @@ export default function AdminApprovalsPage() {
       }
     } catch {
       toast.error('Network error updating approval');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleDelete = async (id: string, name: string) => {
+    setBusyId(id);
+    try {
+      const res = await fetch(`/api/admin/approvals?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(data.error || 'Could not delete store');
+      } else {
+        setConfirmDeleteId(null);
+        toast.success(`Deleted "${name}" permanently.`);
+        await loadApprovals();
+      }
+    } catch {
+      toast.error('Network error deleting store');
     } finally {
       setBusyId(null);
     }
@@ -524,6 +547,37 @@ export default function AdminApprovalsPage() {
                       >
                         <Clock className="w-3.5 h-3.5" />
                         <span>Set Pending</span>
+                      </button>
+                    )}
+
+                    {confirmDeleteId === item.id ? (
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleDelete(item.id, item.name)}
+                          className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] border-[1.5px] border-[#0F0F0F] disabled:opacity-50 text-white text-xs font-bold min-h-[40px]"
+                        >
+                          <span>Confirm Delete</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="inline-flex items-center px-3 py-2 rounded-full bg-white hover:bg-[#EDE9DE] border-[1.5px] border-[#0F0F0F] text-[#0F0F0F] text-xs font-bold min-h-[40px]"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => setConfirmDeleteId(item.id)}
+                        className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-[#FFF5F5] hover:bg-[#FEE2E2] border-[1.5px] border-[#DC2626] disabled:opacity-50 text-[#DC2626] text-xs font-bold min-h-[40px]"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Delete</span>
                       </button>
                     )}
                   </div>

@@ -5,6 +5,8 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { getServiceRoleClient, isSupabaseConfigured } from '@/lib/supabase/client';
+import { getDemoDatabase } from '@/lib/services/demo';
 import {
   listTenantsFromSource,
   supabaseTenantService,
@@ -131,5 +133,43 @@ export async function POST(req: NextRequest) {
     });
   } catch {
     return NextResponse.json({ error: 'Failed to submit business for approval' }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  const auth = verifySuperAdminRequest(req);
+  if (!auth.authorized) {
+    return NextResponse.json({ error: 'Admin authentication required' }, { status: 401 });
+  }
+  try {
+    const { searchParams } = new URL(req.url);
+    const id = searchParams.get('id');
+    if (!id) {
+      return NextResponse.json({ error: 'Store id required' }, { status: 400 });
+    }
+
+    const isDemo = process.env.NEXT_PUBLIC_DEMO_MODE !== 'false';
+    const useSupabase = !isDemo && isSupabaseConfigured();
+    if (useSupabase) {
+      const client = getServiceRoleClient();
+      const { error } = await client.from('tenants').delete().eq('id', id);
+      if (error) throw error;
+    }
+
+    const demoDb = getDemoDatabase();
+    demoDb.tenants = demoDb.tenants.filter((t) => t.id !== id);
+    delete demoDb.tenantModules[id];
+    delete demoDb.resources[id];
+    delete demoDb.products[id];
+    delete demoDb.addons[id];
+    delete demoDb.orders[id];
+    delete demoDb.reviews[id];
+    delete demoDb.collections[id];
+    delete demoDb.loyaltyPrograms[id];
+    delete demoDb.queueTokens[id];
+
+    return NextResponse.json({ success: true, deletedId: id });
+  } catch (err: any) {
+    return NextResponse.json({ error: err?.message || 'Failed to delete store' }, { status: 500 });
   }
 }

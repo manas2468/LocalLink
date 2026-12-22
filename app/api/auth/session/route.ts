@@ -10,6 +10,8 @@ import {
   ensureSupabaseProfile,
   getSupabaseAuthSettings,
 } from '@/lib/services/auth-server';
+import { isSuperAdminEmail } from '@/lib/services/admin-auth';
+import { getServiceRoleClient, isSupabaseConfigured } from '@/lib/supabase/client';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,6 +20,7 @@ const syncSchema = z.object({
   email: z.string().email().optional(),
   phone: z.string().optional(),
   displayName: z.string().optional(),
+  accessToken: z.string().optional(),
 });
 
 export async function GET() {
@@ -48,9 +51,27 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid session payload' }, { status: 400 });
     }
 
+    const email = parsed.data.email?.trim().toLowerCase();
+    if (email && isSuperAdminEmail(email)) {
+      if (!parsed.data.accessToken || !isSupabaseConfigured()) {
+        return NextResponse.json(
+          { error: 'Verified Google OAuth token required for Website Owner sign-in.' },
+          { status: 403 }
+        );
+      }
+      const admin = getServiceRoleClient();
+      const { data: userData, error: userErr } = await admin.auth.getUser(parsed.data.accessToken);
+      if (userErr || userData?.user?.email?.toLowerCase() !== email) {
+        return NextResponse.json(
+          { error: 'Could not verify Website Owner OAuth session.' },
+          { status: 403 }
+        );
+      }
+    }
+
     const profile = await ensureSupabaseProfile({
       existingUserId: parsed.data.userId,
-      email: parsed.data.email,
+      email,
       phone: parsed.data.phone,
       displayName: parsed.data.displayName,
     });

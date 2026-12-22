@@ -16,15 +16,16 @@ describe('Platform Super Admin Auth', () => {
 
   it('recognizes configured owner emails and rejects others', () => {
     delete process.env.PLATFORM_ADMIN_EMAILS;
-    expect(isSuperAdminEmail('manasdipakkhadke@gmail.com')).toBe(true);
+    expect(isSuperAdminEmail('manaskhadke04@gmail.com')).toBe(true);
     expect(isSuperAdminEmail(' MANASKHADKE04@GMAIL.COM ')).toBe(true);
+    expect(isSuperAdminEmail('manasdipakkhadke@gmail.com')).toBe(false);
     expect(isSuperAdminEmail('random.merchant@gmail.com')).toBe(false);
     expect(isSuperAdminEmail(null)).toBe(false);
 
     process.env.PLATFORM_ADMIN_EMAILS = 'boss@snapshopp.in, ops@snapshopp.in';
     expect(isSuperAdminEmail('BOSS@snapshopp.in')).toBe(true);
     expect(isSuperAdminEmail('ops@snapshopp.in')).toBe(true);
-    expect(isSuperAdminEmail('manasdipakkhadke@gmail.com')).toBe(false);
+    expect(isSuperAdminEmail('manaskhadke04@gmail.com')).toBe(false);
   });
 
   it('verifies PLATFORM_ADMIN_PIN safely and rejects invalid or short secrets', () => {

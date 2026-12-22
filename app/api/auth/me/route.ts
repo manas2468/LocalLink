@@ -4,6 +4,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getSessionFromRequest } from '@/lib/services/auth-server';
+import { isSuperAdminEmail } from '@/lib/services/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +20,7 @@ export async function GET(req: NextRequest) {
       email: session.email || null,
       phone: session.phone || null,
       role: session.role,
+      isPlatformOwner: isSuperAdminEmail(session.email),
     },
   });
 }

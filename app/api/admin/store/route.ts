@@ -13,6 +13,7 @@ import {
   isTenantOwnedBySession,
   SessionPayload,
 } from '@/lib/services/auth-server';
+import { isSuperAdminEmail, verifySuperAdminRequest } from '@/lib/services/admin-auth';
 import { MODULE_REGISTRY } from '@/lib/modules/registry';
 import {
   getMerchantPaymentCredentials,
@@ -25,38 +26,66 @@ import { Tenant } from '@/types';
 
 export const dynamic = 'force-dynamic';
 
-async function findOwnedTenant(tenantId: string, session: SessionPayload): Promise<Tenant | null> {
+async function findOwnedTenant(
+  tenantId: string,
+  session: SessionPayload | null,
+  isPlatformOwner = false
+): Promise<Tenant | null> {
   const { tenants } = await listTenantsFromSource({ includeUnapproved: true });
   const target = tenants.find((t) => t.id === tenantId);
-  if (!target || !isTenantOwnedBySession(target, session)) return null;
+  if (!target) return null;
+  if (isPlatformOwner) return target;
+  if (!session || !isTenantOwnedBySession(target, session)) return null;
   return target;
 }
 
-async function verifyTenantOwnership(tenantId: string, session: SessionPayload): Promise<boolean> {
-  return Boolean(await findOwnedTenant(tenantId, session));
+async function verifyTenantOwnership(
+  tenantId: string,
+  session: SessionPayload | null,
+  isPlatformOwner = false
+): Promise<boolean> {
+  return Boolean(await findOwnedTenant(tenantId, session, isPlatformOwner));
 }
 
 export async function GET(req: NextRequest) {
   try {
+    const superAuth = verifySuperAdminRequest(req);
     const session = getSessionFromRequest(req);
-    if (!session) {
+    if (!session && !superAuth.authorized) {
       return NextResponse.json(
         { error: 'Authentication required. Please sign in with Phone or Google.' },
         { status: 401 }
       );
     }
 
+    const isPlatformOwner = Boolean(
+      (session?.email && isSuperAdminEmail(session.email)) || superAuth.authorized
+    );
     const { searchParams } = new URL(req.url);
     const requestedSlug = searchParams.get('slug');
 
     const { tenants, source } = await listTenantsFromSource({ includeUnapproved: true });
-    const ownedTenants = tenants.filter((t) => isTenantOwnedBySession(t, session));
+    const ownedTenants = isPlatformOwner
+      ? tenants
+      : tenants.filter((t) => (session ? isTenantOwnedBySession(t, session) : false));
+
+    const effectiveSession: SessionPayload = session || {
+      userId: 'platform-owner',
+      email: superAuth.adminEmail || 'manaskhadke04@gmail.com',
+      role: 'merchant',
+      iat: Date.now(),
+    };
 
     if (ownedTenants.length === 0) {
-      const subscription = await getMerchantSubscriptionStatus(session);
+      const subscription = await getMerchantSubscriptionStatus(effectiveSession);
       return NextResponse.json({
         authenticated: true,
-        user: { userId: session.userId, email: session.email || null, phone: session.phone || null },
+        isPlatformOwner,
+        user: {
+          userId: effectiveSession.userId,
+          email: effectiveSession.email || null,
+          phone: effectiveSession.phone || null,
+        },
         subscription,
         source,
         tenants: [],
@@ -141,11 +170,16 @@ export async function GET(req: NextRequest) {
     const productCats = products.map((p) => p.category).filter(Boolean);
     const categories = Array.from(new Set([...configuredCats, ...productCats]));
 
-    const subscription = await getMerchantSubscriptionStatus(session);
+    const subscription = await getMerchantSubscriptionStatus(effectiveSession);
 
     return NextResponse.json({
       authenticated: true,
-      user: { userId: session.userId, email: session.email || null, phone: session.phone || null },
+      isPlatformOwner,
+      user: {
+        userId: effectiveSession.userId,
+        email: effectiveSession.email || null,
+        phone: effectiveSession.phone || null,
+      },
       subscription,
       source,
       tenants: ownedTenants.map((t) => ({ id: t.id, name: t.name, slug: t.slug, is_live: t.is_live })),
@@ -176,24 +210,35 @@ export async function GET(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
+    const superAuth = verifySuperAdminRequest(req);
     const session = getSessionFromRequest(req);
-    if (!session) {
+    if (!session && !superAuth.authorized) {
       return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
     }
 
+    const isPlatformOwner = Boolean(
+      (session?.email && isSuperAdminEmail(session.email)) || superAuth.authorized
+    );
     const body = await req.json();
     const { action, tenantId } = body;
     if (!action || !tenantId) {
       return NextResponse.json({ error: 'action and tenantId are required' }, { status: 400 });
     }
 
-    const ownedTenant = await findOwnedTenant(tenantId, session);
+    const ownedTenant = await findOwnedTenant(tenantId, session, isPlatformOwner);
     if (!ownedTenant) {
       return NextResponse.json(
         { error: 'Forbidden: you do not own this business' },
         { status: 403 }
       );
     }
+
+    const effectiveSession: SessionPayload = session || {
+      userId: 'platform-owner',
+      email: superAuth.adminEmail || 'manaskhadke04@gmail.com',
+      role: 'merchant',
+      iat: Date.now(),
+    };
 
     const demoDb = getDemoDatabase();
     const isDemo = process.env.NEXT_PUBLIC_DEMO_MODE !== 'false';
@@ -213,8 +258,8 @@ export async function PATCH(req: NextRequest) {
       if (typeof body.cover_url === 'string') patch.cover_url = body.cover_url.trim() || null;
       if (typeof body.logo_url === 'string') patch.logo_url = body.logo_url.trim() || null;
       if (typeof body.is_live === 'boolean') {
-        if (body.is_live === true && !ownedTenant.is_live) {
-          const sub = await getMerchantSubscriptionStatus(session);
+        if (body.is_live === true && !ownedTenant.is_live && !isPlatformOwner) {
+          const sub = await getMerchantSubscriptionStatus(effectiveSession);
           if (!sub.active) {
             return NextResponse.json(
               {
@@ -521,7 +566,7 @@ export async function PATCH(req: NextRequest) {
         try {
           await client.from('audit_log').insert({
             tenant_id: tenantId,
-            actor_id: session.userId,
+            actor_id: effectiveSession.userId,
             action: `order_${status}`,
             entity: 'order',
             entity_id: String(orderId),
@@ -886,18 +931,22 @@ export async function PATCH(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const superAuth = verifySuperAdminRequest(req);
     const session = getSessionFromRequest(req);
-    if (!session) {
+    if (!session && !superAuth.authorized) {
       return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
     }
 
+    const isPlatformOwner = Boolean(
+      (session?.email && isSuperAdminEmail(session.email)) || superAuth.authorized
+    );
     const body = await req.json();
     const { kind, tenantId, name, priceInr, description, category } = body;
     if (!tenantId || (kind !== 'batch_catalog' && !name)) {
       return NextResponse.json({ error: 'tenantId and item details are required' }, { status: 400 });
     }
 
-    const owns = await verifyTenantOwnership(tenantId, session);
+    const owns = await verifyTenantOwnership(tenantId, session, isPlatformOwner);
     if (!owns) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
@@ -1138,11 +1187,15 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
+    const superAuth = verifySuperAdminRequest(req);
     const session = getSessionFromRequest(req);
-    if (!session) {
+    if (!session && !superAuth.authorized) {
       return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
     }
 
+    const isPlatformOwner = Boolean(
+      (session?.email && isSuperAdminEmail(session.email)) || superAuth.authorized
+    );
     const { searchParams } = new URL(req.url);
     const kind = searchParams.get('kind');
     const id = searchParams.get('id');
@@ -1151,7 +1204,7 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: 'kind, id, and tenantId required' }, { status: 400 });
     }
 
-    const owns = await verifyTenantOwnership(tenantId, session);
+    const owns = await verifyTenantOwnership(tenantId, session, isPlatformOwner);
     if (!owns) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
