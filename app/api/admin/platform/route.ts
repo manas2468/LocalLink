@@ -58,6 +58,21 @@ const patchSchema = z.discriminatedUnion('action', [
   }),
 ]);
 
+function formatPayoutLabel(provider: string | undefined): string {
+  switch (provider) {
+    case 'merchant_razorpay':
+      return 'Razorpay Direct';
+    case 'razorpay_route':
+      return 'Razorpay Route';
+    case 'merchant_upi':
+      return 'Direct UPI';
+    case 'pay_at_venue':
+    case 'demo_sandbox':
+    default:
+      return 'Pay at Store';
+  }
+}
+
 export async function GET(req: NextRequest) {
   const auth = verifySuperAdminRequest(req);
   if (!auth.authorized) {
@@ -225,6 +240,16 @@ export async function GET(req: NextRequest) {
   });
 
   const subByUserId = new Map(merchants.map((m) => [m.userId, m.subscription]));
+  const paidPaymentByUserId = new Map<string, boolean>();
+  for (const u of authUsers) {
+    const usedMap = u.app_metadata?.snapshopp_used_payments;
+    if (usedMap && typeof usedMap === 'object') {
+      const hasRealRzp = Object.keys(usedMap).some(
+        (id) => id.startsWith('pay_') && !id.startsWith('pay_demo_')
+      );
+      if (hasRealRzp) paidPaymentByUserId.set(u.id, true);
+    }
+  }
   const subByEmail = new Map(
     merchants.filter((m) => m.email).map((m) => [m.email!.toLowerCase(), m.subscription])
   );
@@ -261,7 +286,7 @@ export async function GET(req: NextRequest) {
       ordersCount: ordersCountByTenant[t.id] || 0,
       paidOrdersCount: paidOrdersByTenant[t.id] || 0,
       gmvPaise: gmvByTenant[t.id] || 0,
-      payoutProvider: payoutByTenant[t.id] || 'demo_sandbox',
+      payoutProvider: formatPayoutLabel(payoutByTenant[t.id]),
       ownerSubscription: ownerSub || { active: false, planName: null, expiresAt: null, daysRemaining: 0 },
     };
   });
@@ -287,11 +312,21 @@ export async function GET(req: NextRequest) {
   const activeSubs = merchants.filter((m) => m.subscription.active);
   const monthlySubscribers = activeSubs.filter((m) => m.subscription.planId === 'monthly').length;
   const yearlySubscribers = activeSubs.filter((m) => m.subscription.planId === 'yearly').length;
-  const paidRazorpaySubsRevenueInr = activeSubs.reduce((sum, m) => {
+  const paidRazorpaySubsRevenueInr = merchants.reduce((sum, m) => {
     const payId = m.subscription.paymentId || '';
-    // Exclude admin-comped grants from cash subscription revenue total
-    if (payId.startsWith('admin_comp_')) return sum;
-    return sum + Number(m.subscription.amountInr || 0);
+    const hasPaidRzpHistory = Boolean(paidPaymentByUserId.get(m.userId));
+    if (payId.startsWith('admin_comp_')) {
+      // Preserve real Razorpay subscription cash revenue even if an owner later extends with a gift
+      if (hasPaidRzpHistory) return sum + SUBSCRIPTION_PLANS.monthly.priceInr;
+      return sum;
+    }
+    if (m.subscription.active) {
+      return sum + Number(m.subscription.amountInr || 0);
+    }
+    if (hasPaidRzpHistory) {
+      return sum + SUBSCRIPTION_PLANS.monthly.priceInr;
+    }
+    return sum;
   }, 0);
 
   const summary = {

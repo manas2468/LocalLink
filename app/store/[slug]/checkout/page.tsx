@@ -475,7 +475,7 @@ export default function CheckoutPage({ params }: { params: { slug: string } }) {
           label="Your Full Name *"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="e.g. John Doe"
+          placeholder="Enter your full name"
         />
 
         <Input
@@ -483,7 +483,7 @@ export default function CheckoutPage({ params }: { params: { slug: string } }) {
           type="tel"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          placeholder="+91 98765 00001"
+          placeholder="Enter 10-digit mobile number"
         />
       </div>
 

@@ -147,6 +147,7 @@ export const supabaseTenantService: TenantService = {
       if (error) throw error;
       return !data;
     } catch {
+      if (process.env.NEXT_PUBLIC_DEMO_MODE === 'false') return false;
       return demoTenantService.isSlugAvailable(slug);
     }
   },
@@ -160,13 +161,13 @@ export const supabaseTenantService: TenantService = {
         preset_id: data.preset_id || null,
         category: data.category || 'Retail',
         address: data.address || 'Local Street',
-        city: data.city || 'Bengaluru',
+        city: data.city || 'Local',
         country: data.country || 'IN',
-        lat: data.lat ?? 12.9716,
-        lng: data.lng ?? 77.6412,
-        phone: data.phone || '+91 99999 00000',
+        lat: data.lat ?? 19.076,
+        lng: data.lng ?? 72.8777,
+        phone: data.phone || '',
         whatsapp_number: data.whatsapp_number || null,
-        email: data.email || 'contact@locallink.in',
+        email: data.email || '',
         timezone: data.timezone || 'Asia/Kolkata',
         currency: data.currency || 'INR',
         brand_color: data.brand_color || '#4F46E5',
@@ -186,7 +187,8 @@ export const supabaseTenantService: TenantService = {
 
       if (error) throw error;
       return created as Tenant;
-    } catch {
+    } catch (err) {
+      if (process.env.NEXT_PUBLIC_DEMO_MODE === 'false') throw err;
       return demoTenantService.createTenant(data);
     }
   },
@@ -203,7 +205,8 @@ export const supabaseTenantService: TenantService = {
 
       if (error) throw error;
       return updated as Tenant;
-    } catch {
+    } catch (err) {
+      if (process.env.NEXT_PUBLIC_DEMO_MODE === 'false') throw err;
       return demoTenantService.updateTenant(id, data);
     }
   },
@@ -227,6 +230,7 @@ export const supabaseTenantService: TenantService = {
       if (process.env.NEXT_PUBLIC_DEMO_MODE === 'false') return [];
       return demoTenantService.getTenantModules(tenantId);
     } catch {
+      if (process.env.NEXT_PUBLIC_DEMO_MODE === 'false') return [];
       return demoTenantService.getTenantModules(tenantId);
     }
   },
@@ -254,7 +258,8 @@ export const supabaseTenantService: TenantService = {
         .from('tenant_modules')
         .upsert(rows, { onConflict: 'tenant_id,module_id' });
       if (error) throw error;
-    } catch {
+    } catch (err) {
+      if (process.env.NEXT_PUBLIC_DEMO_MODE === 'false') throw err;
       return demoTenantService.setTenantModules(tenantId, moduleIds);
     }
   },
@@ -268,7 +273,8 @@ export const supabaseTenantService: TenantService = {
         .eq('tenant_id', tenantId)
         .eq('module_id', moduleId);
       if (error) throw error;
-    } catch {
+    } catch (err) {
+      if (process.env.NEXT_PUBLIC_DEMO_MODE === 'false') throw err;
       return demoTenantService.updateModuleConfig(tenantId, moduleId, config);
     }
   },
@@ -289,6 +295,7 @@ export const supabaseBookingService: BookingService = {
       if (process.env.NEXT_PUBLIC_DEMO_MODE === 'false') return [];
       return demoBookingService.getResources(tenantId);
     } catch {
+      if (process.env.NEXT_PUBLIC_DEMO_MODE === 'false') return [];
       return demoBookingService.getResources(tenantId);
     }
   },
@@ -341,6 +348,7 @@ export const supabaseBookingService: BookingService = {
         resourceCapacity: resource?.capacity || 1,
       });
     } catch {
+      if (process.env.NEXT_PUBLIC_DEMO_MODE === 'false') return [];
       return demoBookingService.getAvailableSlots(params);
     }
   },
@@ -360,6 +368,7 @@ export const supabaseOrderService: OrderService = {
       if (process.env.NEXT_PUBLIC_DEMO_MODE === 'false') return [];
       return demoOrderService.getProducts(tenantId);
     } catch {
+      if (process.env.NEXT_PUBLIC_DEMO_MODE === 'false') return [];
       return demoOrderService.getProducts(tenantId);
     }
   },
@@ -423,7 +432,8 @@ export const supabaseOrderService: OrderService = {
         order: { ...(insertedOrder as Order), items: items as any },
         razorpayOrderId: `rzp_order_live_${Date.now()}`,
       };
-    } catch {
+    } catch (err) {
+      if (process.env.NEXT_PUBLIC_DEMO_MODE === 'false') throw err;
       return demoOrderService.createOrder(params);
     }
   },
@@ -450,6 +460,7 @@ export const supabaseOrderService: OrderService = {
 
       return { ...(data as Order), items: orderItems || [] };
     } catch {
+      if (process.env.NEXT_PUBLIC_DEMO_MODE === 'false') return null;
       return demoOrderService.getOrderByToken(token);
     }
   },
@@ -465,7 +476,8 @@ export const supabaseOrderService: OrderService = {
         .single();
       if (error) throw error;
       return data as Order;
-    } catch {
+    } catch (err) {
+      if (process.env.NEXT_PUBLIC_DEMO_MODE === 'false') throw err;
       return demoOrderService.updateOrderStatus(orderId, status);
     }
   },
@@ -483,6 +495,7 @@ export const supabaseOrderService: OrderService = {
       if (process.env.NEXT_PUBLIC_DEMO_MODE === 'false') return [];
       return demoOrderService.getActiveOrders(tenantId);
     } catch {
+      if (process.env.NEXT_PUBLIC_DEMO_MODE === 'false') return [];
       return demoOrderService.getActiveOrders(tenantId);
     }
   },

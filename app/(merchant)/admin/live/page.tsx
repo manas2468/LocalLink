@@ -1532,7 +1532,7 @@ export default function AdminLivePage() {
                     if (cfg.payout_provider === 'razorpay_route' && cfg.razorpay_account_id) {
                       return `Connected to Razorpay Route (${cfg.razorpay_account_id})`;
                     }
-                    return 'Test Mode — connect your own Razorpay Key or UPI ID.';
+                    return 'Pay at Store active — connect your own Razorpay Key or UPI ID for online payments.';
                   })()}
                 </div>
               </div>

@@ -87,7 +87,7 @@ export default function AdminApprovalsPage() {
       if (res.ok) {
         setItems(data.items || []);
         setCounts(data.counts || { all: 0, pending: 0, approved: 0, rejected: 0 });
-        setDataSource(data.source || 'demo-fallback');
+        setDataSource(data.source || 'supabase');
         setStatusNote(data.note || null);
       } else {
         toast.error(data.error || 'Failed to load business approvals');
