@@ -11,6 +11,7 @@ import { getServiceRoleClient, isSupabaseConfigured } from '@/lib/supabase/clien
 import { getDemoDatabase } from '@/lib/services/demo';
 import { listTenantsFromSource, updateTenantApprovalInSource } from '@/lib/services/supabase';
 import { verifySuperAdminRequest } from '@/lib/services/admin-auth';
+import { ensureSupabaseProfile, normalizePhone } from '@/lib/services/auth-server';
 import {
   getPlatformSubscriptionRazorpayCredentials,
   grantManualMerchantSubscription,
@@ -40,6 +41,16 @@ const patchSchema = z.discriminatedUnion('action', [
     email: z.string().nullable().optional(),
     phone: z.string().nullable().optional(),
     planId: z.enum(['monthly', 'yearly']),
+    customDays: z.number().int().min(1).max(3650).optional(),
+  }),
+  z.object({
+    action: z.literal('grant_membership_by_target'),
+    targetType: z.enum(['person', 'store']),
+    contact: z.string().optional(),
+    tenantId: z.string().optional(),
+    planId: z.enum(['monthly', 'yearly']).default('monthly'),
+    customDays: z.number().int().min(1).max(3650).optional(),
+    activateStore: z.boolean().optional(),
   }),
   z.object({
     action: z.literal('revoke_membership'),
@@ -144,6 +155,7 @@ export async function GET(req: NextRequest) {
   // Build merchants summary + subscription index
   const tenantsByOwnerId: Record<string, Tenant[]> = {};
   const tenantsByEmail: Record<string, Tenant[]> = {};
+  const tenantsByPhone: Record<string, Tenant[]> = {};
   for (const t of tenants) {
     if (t.owner_id) {
       tenantsByOwnerId[t.owner_id] = tenantsByOwnerId[t.owner_id] || [];
@@ -153,6 +165,13 @@ export async function GET(req: NextRequest) {
       const em = t.email.toLowerCase();
       tenantsByEmail[em] = tenantsByEmail[em] || [];
       tenantsByEmail[em].push(t);
+    }
+    if (t.phone) {
+      const digits = t.phone.replace(/\D/g, '').slice(-10);
+      if (digits) {
+        tenantsByPhone[digits] = tenantsByPhone[digits] || [];
+        tenantsByPhone[digits].push(t);
+      }
     }
   }
 
@@ -180,6 +199,10 @@ export async function GET(req: NextRequest) {
     if (u.email) {
       for (const t of tenantsByEmail[u.email.toLowerCase()] || []) owned.set(t.id, t);
     }
+    if (u.phone) {
+      const digits = u.phone.replace(/\D/g, '').slice(-10);
+      for (const t of tenantsByPhone[digits] || []) owned.set(t.id, t);
+    }
     const ownedList = Array.from(owned.values());
 
     return {
@@ -205,11 +228,18 @@ export async function GET(req: NextRequest) {
   const subByEmail = new Map(
     merchants.filter((m) => m.email).map((m) => [m.email!.toLowerCase(), m.subscription])
   );
+  const subByPhone = new Map(
+    merchants
+      .filter((m) => m.phone)
+      .map((m) => [m.phone!.replace(/\D/g, '').slice(-10), m.subscription])
+  );
 
   const stores = tenants.map((t) => {
+    const phoneKey = t.phone ? t.phone.replace(/\D/g, '').slice(-10) : '';
     const ownerSub =
       (t.owner_id ? subByUserId.get(t.owner_id) : undefined) ||
-      (t.email ? subByEmail.get(t.email.toLowerCase()) : undefined);
+      (t.email ? subByEmail.get(t.email.toLowerCase()) : undefined) ||
+      (phoneKey ? subByPhone.get(phoneKey) : undefined);
 
     return {
       id: t.id,
@@ -232,7 +262,7 @@ export async function GET(req: NextRequest) {
       paidOrdersCount: paidOrdersByTenant[t.id] || 0,
       gmvPaise: gmvByTenant[t.id] || 0,
       payoutProvider: payoutByTenant[t.id] || 'demo_sandbox',
-      ownerSubscription: ownerSub || { active: false, planName: null, expiresAt: null },
+      ownerSubscription: ownerSub || { active: false, planName: null, expiresAt: null, daysRemaining: 0 },
     };
   });
 
@@ -359,8 +389,114 @@ export async function PATCH(req: NextRequest) {
         email: data.email || null,
         phone: data.phone || null,
         planId: data.planId,
+        customDays: data.customDays,
       });
       return NextResponse.json({ success: true, subscription: sub });
+    }
+
+    if (data.action === 'grant_membership_by_target') {
+      if (data.targetType === 'store') {
+        if (!data.tenantId) {
+          return NextResponse.json({ error: 'Please select a store.' }, { status: 400 });
+        }
+        const { tenants } = await listTenantsFromSource({ includeUnapproved: true });
+        const target = tenants.find((t) => t.id === data.tenantId);
+        if (!target) {
+          return NextResponse.json({ error: 'Store not found.' }, { status: 404 });
+        }
+
+        const profile = await ensureSupabaseProfile({
+          existingUserId: target.owner_id || undefined,
+          email: target.email || undefined,
+          phone: target.phone || undefined,
+          displayName: target.name,
+        });
+
+        const sub = await grantManualMerchantSubscription({
+          userId: profile.userId,
+          email: target.email || null,
+          phone: target.phone || null,
+          planId: data.planId,
+          customDays: data.customDays,
+        });
+
+        const shouldActivate = data.activateStore !== false;
+        if (useSupabase) {
+          const client = getServiceRoleClient();
+          const updateFields: Record<string, any> = { updated_at: new Date().toISOString() };
+          if (!target.owner_id) updateFields.owner_id = profile.userId;
+          if (shouldActivate) {
+            updateFields.is_live = true;
+            updateFields.is_published = true;
+            updateFields.approval_status = 'approved';
+          }
+          await client.from('tenants').update(updateFields).eq('id', target.id);
+        }
+
+        const idx = demoDb.tenants.findIndex((t) => t.id === target.id);
+        if (idx >= 0) {
+          if (!demoDb.tenants[idx].owner_id) demoDb.tenants[idx].owner_id = profile.userId;
+          if (shouldActivate) {
+            demoDb.tenants[idx].is_live = true;
+            demoDb.tenants[idx].is_published = true;
+            demoDb.tenants[idx].approval_status = 'approved';
+          }
+        }
+
+        return NextResponse.json({
+          success: true,
+          grantedTo: target.email || target.phone || target.name,
+          storeName: target.name,
+          subscription: sub,
+        });
+      }
+
+      // targetType === 'person'
+      const rawContact = (data.contact || '').trim();
+      if (!rawContact) {
+        return NextResponse.json(
+          { error: 'Please enter an email address or 10-digit phone number.' },
+          { status: 400 }
+        );
+      }
+
+      let emailToGrant: string | undefined;
+      let phoneToGrant: string | undefined;
+      if (rawContact.includes('@')) {
+        const emailCheck = z.string().email().safeParse(rawContact.toLowerCase());
+        if (!emailCheck.success) {
+          return NextResponse.json({ error: 'Invalid email address.' }, { status: 400 });
+        }
+        emailToGrant = emailCheck.data;
+      } else {
+        const digits = rawContact.replace(/\D/g, '');
+        if (digits.length < 10) {
+          return NextResponse.json(
+            { error: 'Please enter a valid 10-digit phone number or email address.' },
+            { status: 400 }
+          );
+        }
+        phoneToGrant = digits.length === 10 ? `+91${digits}` : normalizePhone(rawContact);
+      }
+
+      const profile = await ensureSupabaseProfile({
+        email: emailToGrant,
+        phone: phoneToGrant,
+      });
+
+      const sub = await grantManualMerchantSubscription({
+        userId: profile.userId,
+        email: emailToGrant || null,
+        phone: phoneToGrant || null,
+        planId: data.planId,
+        customDays: data.customDays,
+      });
+
+      return NextResponse.json({
+        success: true,
+        grantedTo: emailToGrant || phoneToGrant,
+        subscription: sub,
+      });
     }
 
     if (data.action === 'revoke_membership') {

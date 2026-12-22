@@ -201,13 +201,18 @@ export function verifySubscriptionRecordTag(sub: MerchantSubscriptionRecord): bo
 export function computeSubscriptionPeriod(
   planId: SubscriptionPlanId,
   existingExpiresAt?: string | null,
-  now = new Date()
+  now = new Date(),
+  customDays?: number
 ): { startsAt: string; expiresAt: string } {
   const spec = SUBSCRIPTION_PLANS[planId];
+  const days =
+    typeof customDays === 'number' && Number.isFinite(customDays) && customDays >= 1
+      ? Math.min(3650, Math.round(customDays))
+      : spec.durationDays;
   const existingMs = existingExpiresAt ? new Date(existingExpiresAt).getTime() : 0;
   const anchorMs = existingMs > now.getTime() ? existingMs : now.getTime();
   const startsAt = now.toISOString();
-  const expiresAt = new Date(anchorMs + spec.durationDays * 24 * 60 * 60 * 1000).toISOString();
+  const expiresAt = new Date(anchorMs + days * 24 * 60 * 60 * 1000).toISOString();
   return { startsAt, expiresAt };
 }
 
@@ -305,10 +310,20 @@ async function persistActivatedSubscriptionRecord(
     planId: SubscriptionPlanId;
     razorpayOrderId: string;
     razorpayPaymentId: string;
+    customDays?: number;
   }
 ): Promise<MerchantSubscriptionStatusView> {
   const plan = SUBSCRIPTION_PLANS[input.planId];
-  const { startsAt, expiresAt } = computeSubscriptionPeriod(plan.id, existingExpiresAt);
+  const { startsAt, expiresAt } = computeSubscriptionPeriod(
+    plan.id,
+    existingExpiresAt,
+    new Date(),
+    input.customDays
+  );
+  const customLabel =
+    typeof input.customDays === 'number' && Number.isFinite(input.customDays) && input.customDays >= 1
+      ? `${plan.name} (${Math.min(3650, Math.round(input.customDays))}d Gift)`
+      : plan.name;
 
   const baseRecord: Omit<MerchantSubscriptionRecord, 'integrityTag'> = {
     id: crypto.randomUUID(),
@@ -316,7 +331,7 @@ async function persistActivatedSubscriptionRecord(
     email: session.email || null,
     phone: session.phone || null,
     planId: plan.id,
-    planName: plan.name,
+    planName: customLabel,
     status: 'active',
     amountPaise: plan.amountPaise,
     currency: 'INR',
@@ -470,6 +485,25 @@ async function syncPendingSubscriptionIfPaid(
   }
 }
 
+function mapRowToStatusView(row: any): MerchantSubscriptionStatusView {
+  const mapped: MerchantSubscriptionRecord = {
+    id: row.id,
+    userId: row.user_id,
+    email: row.email || null,
+    phone: row.phone || null,
+    planId: row.plan_id,
+    planName: SUBSCRIPTION_PLANS[row.plan_id as SubscriptionPlanId]?.name || row.plan_id,
+    status: row.status,
+    amountPaise: row.amount_paise,
+    currency: 'INR',
+    razorpayOrderId: row.razorpay_order_id,
+    razorpayPaymentId: row.razorpay_payment_id,
+    startsAt: row.starts_at,
+    expiresAt: row.expires_at,
+  };
+  return toStatusView(mapped);
+}
+
 export async function getMerchantSubscriptionStatus(
   session: SessionPayload
 ): Promise<MerchantSubscriptionStatusView> {
@@ -486,26 +520,61 @@ export async function getMerchantSubscriptionStatus(
         .maybeSingle();
 
       if (!error && row) {
-        const mapped: MerchantSubscriptionRecord = {
-          id: row.id,
-          userId: row.user_id,
-          email: row.email || null,
-          phone: row.phone || null,
-          planId: row.plan_id,
-          planName: SUBSCRIPTION_PLANS[row.plan_id as SubscriptionPlanId]?.name || row.plan_id,
-          status: row.status,
-          amountPaise: row.amount_paise,
-          currency: 'INR',
-          razorpayOrderId: row.razorpay_order_id,
-          razorpayPaymentId: row.razorpay_payment_id,
-          startsAt: row.starts_at,
-          expiresAt: row.expires_at,
-        };
-        const view = toStatusView(mapped);
+        const view = mapRowToStatusView(row);
         if (view.active) return view;
+      }
+
+      // Fallback match by verified email or phone (covers pre-signup owner gifts)
+      if (session.email) {
+        const { data: emailRow } = await client
+          .from('merchant_subscriptions')
+          .select('*')
+          .ilike('email', session.email.trim())
+          .eq('status', 'active')
+          .order('expires_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (emailRow) {
+          const view = mapRowToStatusView(emailRow);
+          if (view.active) return view;
+        }
+      }
+
+      if (session.phone) {
+        const cleaned = session.phone.replace(/[^\d+]/g, '');
+        const last10 = cleaned.replace(/\D/g, '').slice(-10);
+        if (last10) {
+          const { data: phoneRows } = await client
+            .from('merchant_subscriptions')
+            .select('*')
+            .eq('status', 'active')
+            .ilike('phone', `%${last10}`)
+            .order('expires_at', { ascending: false })
+            .limit(1);
+          if (phoneRows?.[0]) {
+            const view = mapRowToStatusView(phoneRows[0]);
+            if (view.active) return view;
+          }
+        }
       }
     } catch {
       // Fall through cleanly to auth.admin app_metadata check
+    }
+  } else {
+    const mem = getSubMemState();
+    const direct = toStatusView(mem.subsByUser[session.userId] || null);
+    if (direct.active) return direct;
+    const targetEmail = session.email?.trim().toLowerCase();
+    const targetDigits = session.phone?.replace(/\D/g, '').slice(-10);
+    for (const candidate of Object.values(mem.subsByUser)) {
+      if (targetEmail && candidate.email?.toLowerCase() === targetEmail) {
+        const view = toStatusView(candidate);
+        if (view.active) return view;
+      }
+      if (targetDigits && candidate.phone?.replace(/\D/g, '').endsWith(targetDigits)) {
+        const view = toStatusView(candidate);
+        if (view.active) return view;
+      }
     }
   }
 
@@ -779,6 +848,7 @@ export async function grantManualMerchantSubscription(params: {
   email?: string | null;
   phone?: string | null;
   planId: SubscriptionPlanId;
+  customDays?: number;
 }): Promise<MerchantSubscriptionStatusView> {
   const plan = SUBSCRIPTION_PLANS[params.planId];
   if (!plan) throw new Error('Invalid subscription plan.');
@@ -800,6 +870,7 @@ export async function grantManualMerchantSubscription(params: {
     planId: plan.id,
     razorpayOrderId: `admin_grant_${grantSuffix}`,
     razorpayPaymentId: `admin_comp_${Date.now()}_${grantSuffix}`,
+    customDays: params.customDays,
   });
 }
 

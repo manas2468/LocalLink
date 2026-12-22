@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   computeSubscriptionPeriod,
+  getMerchantSubscriptionStatus,
   getPlatformSubscriptionRazorpayCredentials,
+  grantManualMerchantSubscription,
   isSubscriptionCurrentlyActive,
   signOrderIntegrityNote,
   signSubscriptionRecordTag,
@@ -125,5 +127,40 @@ describe('Snap Shopp Merchant Subscriptions & Security', () => {
       if (origPublic === undefined) delete process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
       else process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID = origPublic;
     }
+  });
+
+  it('grants manual/custom-day memberships and resolves them by userId, email, or phone', async () => {
+    const now = new Date('2026-12-22T00:00:00.000Z');
+    const custom90 = computeSubscriptionPeriod('monthly', null, now, 90);
+    expect(new Date(custom90.expiresAt).getTime() - now.getTime()).toBe(90 * 24 * 60 * 60 * 1000);
+
+    const granted = await grantManualMerchantSubscription({
+      userId: 'gifted-merchant-001',
+      email: 'friendshop@gmail.com',
+      phone: '+919811122233',
+      planId: 'monthly',
+      customDays: 45,
+    });
+
+    expect(granted.active).toBe(true);
+    expect(granted.daysRemaining).toBe(45);
+
+    const byEmail = await getMerchantSubscriptionStatus({
+      userId: 'different-session-id',
+      email: 'FRIENDSHOP@GMAIL.COM',
+      role: 'merchant',
+      iat: Date.now(),
+    });
+    expect(byEmail.active).toBe(true);
+    expect(byEmail.daysRemaining).toBe(45);
+
+    const byPhone = await getMerchantSubscriptionStatus({
+      userId: 'another-session-id',
+      phone: '9811122233',
+      role: 'merchant',
+      iat: Date.now(),
+    });
+    expect(byPhone.active).toBe(true);
+    expect(byPhone.daysRemaining).toBe(45);
   });
 });

@@ -60,6 +60,7 @@ interface AdminStoreRow {
     active: boolean;
     planName: string | null;
     expiresAt: string | null;
+    daysRemaining?: number;
   };
 }
 
@@ -144,6 +145,17 @@ export default function SuperAdminPage() {
   const [search, setSearch] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  // Give / Gift Membership panel state
+  const [showGiftPanel, setShowGiftPanel] = useState(false);
+  const [giftTargetType, setGiftTargetType] = useState<'person' | 'store'>('person');
+  const [giftContact, setGiftContact] = useState('');
+  const [giftTenantId, setGiftTenantId] = useState('');
+  const [giftPlanId, setGiftPlanId] = useState<'monthly' | 'yearly'>('monthly');
+  const [giftDurationMode, setGiftDurationMode] = useState<'30' | '365' | 'custom'>('30');
+  const [giftCustomDays, setGiftCustomDays] = useState('30');
+  const [giftActivateStore, setGiftActivateStore] = useState(true);
+  const [grantingGift, setGrantingGift] = useState(false);
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
@@ -230,6 +242,58 @@ export default function SuperAdminPage() {
       await loadDashboard();
     } finally {
       setBusyId(null);
+    }
+  };
+
+  const handleGiftMembership = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const effectivePlanId: 'monthly' | 'yearly' =
+      giftDurationMode === '365' ? 'yearly' : giftPlanId;
+    const customDays =
+      giftDurationMode === 'custom'
+        ? Math.max(1, Math.min(3650, parseInt(giftCustomDays || '30', 10) || 30))
+        : undefined;
+
+    if (giftTargetType === 'person' && !giftContact.trim()) {
+      toast.error('Enter an email address or 10-digit phone number.');
+      return;
+    }
+    const chosenStoreId = giftTenantId || (data?.stores?.[0]?.id ?? '');
+    if (giftTargetType === 'store' && !chosenStoreId) {
+      toast.error('Please select a store.');
+      return;
+    }
+
+    setGrantingGift(true);
+    try {
+      const res = await fetch('/api/admin/platform', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'grant_membership_by_target',
+          targetType: giftTargetType,
+          contact: giftTargetType === 'person' ? giftContact.trim() : undefined,
+          tenantId: giftTargetType === 'store' ? chosenStoreId : undefined,
+          planId: effectivePlanId,
+          customDays,
+          activateStore: giftTargetType === 'store' ? giftActivateStore : undefined,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(json?.error || 'Could not grant membership.');
+        return;
+      }
+      const daysLabel = customDays ? `${customDays} days` : effectivePlanId === 'yearly' ? '365 days' : '30 days';
+      toast.success(
+        giftTargetType === 'store'
+          ? `Membership (${daysLabel}) activated for "${json.storeName || 'store'}"!`
+          : `Membership (${daysLabel}) granted to ${json.grantedTo || giftContact.trim()}!`
+      );
+      setGiftContact('');
+      await loadDashboard();
+    } finally {
+      setGrantingGift(false);
     }
   };
 
@@ -420,6 +484,14 @@ export default function SuperAdminPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setShowGiftPanel((v) => !v)}
+              className="px-3.5 py-2 rounded-full bg-[#C8F53C] border-[1.5px] border-[#0F0F0F] text-[#0F0F0F] text-xs font-bold hover:bg-[#b8e62c] inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Crown className="w-3.5 h-3.5" />
+              <span>{showGiftPanel ? 'Close Gift Panel' : '+ Give Membership'}</span>
+            </button>
             <Link
               href="/subscribe"
               className="px-3.5 py-2 rounded-full bg-[#F5F3EE] border-[1.5px] border-[#0F0F0F] text-xs font-bold hover:bg-[#C8F53C]"
@@ -434,6 +506,164 @@ export default function SuperAdminPage() {
             </Link>
           </div>
         </div>
+
+        {/* Owner Gift / Grant Membership Panel */}
+        {showGiftPanel && (
+          <form
+            onSubmit={handleGiftMembership}
+            className="bg-white border-[1.5px] border-[#0F0F0F] rounded-[24px] p-4 sm:p-5 flex flex-col gap-4"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display font-bold text-base sm:text-lg text-[#0F0F0F] flex items-center gap-1.5">
+                  <Crown className="w-4 h-4 text-[#0F0F0F]" />
+                  <span>Give Membership to Someone or an Existing Store</span>
+                </h2>
+                <p className="text-xs text-[#5E5C56]">
+                  Grant a free Monthly, Yearly, or custom-duration Snap Shopp membership by email/phone or directly onto an existing store.
+                </p>
+              </div>
+              <div className="flex gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setGiftTargetType('person')}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold border-[1.5px] border-[#0F0F0F] cursor-pointer ${
+                    giftTargetType === 'person' ? 'bg-[#C8F53C] text-[#0F0F0F]' : 'bg-[#F5F3EE] text-[#5E5C56]'
+                  }`}
+                >
+                  Someone (Email / Phone)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGiftTargetType('store');
+                    if (!giftTenantId && stores[0]?.id) setGiftTenantId(stores[0].id);
+                  }}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold border-[1.5px] border-[#0F0F0F] cursor-pointer ${
+                    giftTargetType === 'store' ? 'bg-[#C8F53C] text-[#0F0F0F]' : 'bg-[#F5F3EE] text-[#5E5C56]'
+                  }`}
+                >
+                  Existing Store
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-end">
+              {giftTargetType === 'person' ? (
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-[#5E5C56] mb-1">
+                    Recipient Email or Phone
+                  </label>
+                  <input
+                    type="text"
+                    value={giftContact}
+                    onChange={(e) => setGiftContact(e.target.value)}
+                    placeholder="e.g. friend@gmail.com or 9876543210"
+                    className="w-full min-h-[42px] px-3.5 rounded-xl bg-[#F5F3EE] border-[1.5px] border-[#0F0F0F] text-xs font-semibold outline-none focus:bg-white"
+                  />
+                </div>
+              ) : (
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-[#5E5C56] mb-1">
+                    Select Existing Store
+                  </label>
+                  <select
+                    value={giftTenantId || stores[0]?.id || ''}
+                    onChange={(e) => setGiftTenantId(e.target.value)}
+                    className="w-full min-h-[42px] px-3.5 rounded-xl bg-[#F5F3EE] border-[1.5px] border-[#0F0F0F] text-xs font-semibold outline-none focus:bg-white"
+                  >
+                    {stores.length === 0 ? (
+                      <option value="">No stores available yet</option>
+                    ) : (
+                      stores.map((st) => (
+                        <option key={st.id} value={st.id}>
+                          {st.name} (/store/{st.slug}) — {st.ownerSubscription.active ? st.ownerSubscription.planName : 'No Plan'}
+                        </option>
+                      ))
+                    )}
+                  </select>
+                </div>
+              )}
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-[#5E5C56] mb-1">
+                  Membership Duration
+                </label>
+                <div className="flex gap-1.5 items-center">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGiftDurationMode('30');
+                      setGiftPlanId('monthly');
+                    }}
+                    className={`flex-1 min-h-[42px] px-2.5 rounded-xl text-xs font-bold border-[1.5px] border-[#0F0F0F] cursor-pointer ${
+                      giftDurationMode === '30' ? 'bg-[#0F0F0F] text-[#C8F53C]' : 'bg-[#F5F3EE] text-[#0F0F0F]'
+                    }`}
+                  >
+                    30d Monthly
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGiftDurationMode('365');
+                      setGiftPlanId('yearly');
+                    }}
+                    className={`flex-1 min-h-[42px] px-2.5 rounded-xl text-xs font-bold border-[1.5px] border-[#0F0F0F] cursor-pointer ${
+                      giftDurationMode === '365' ? 'bg-[#0F0F0F] text-[#C8F53C]' : 'bg-[#F5F3EE] text-[#0F0F0F]'
+                    }`}
+                  >
+                    365d Yearly
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setGiftDurationMode('custom')}
+                    className={`min-h-[42px] px-2.5 rounded-xl text-xs font-bold border-[1.5px] border-[#0F0F0F] cursor-pointer ${
+                      giftDurationMode === 'custom' ? 'bg-[#0F0F0F] text-[#C8F53C]' : 'bg-[#F5F3EE] text-[#0F0F0F]'
+                    }`}
+                  >
+                    Custom
+                  </button>
+                </div>
+              </div>
+
+              {giftDurationMode === 'custom' && (
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-[#5E5C56] mb-1">
+                    Custom Days (1–3650)
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={3650}
+                    value={giftCustomDays}
+                    onChange={(e) => setGiftCustomDays(e.target.value)}
+                    className="w-full min-h-[42px] px-3.5 rounded-xl bg-[#F5F3EE] border-[1.5px] border-[#0F0F0F] text-xs font-semibold outline-none focus:bg-white"
+                  />
+                </div>
+              )}
+
+              <div className="flex flex-col gap-2">
+                {giftTargetType === 'store' && (
+                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#0F0F0F] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={giftActivateStore}
+                      onChange={(e) => setGiftActivateStore(e.target.checked)}
+                      className="rounded border-[#0F0F0F]"
+                    />
+                    <span>Set storefront Approved &amp; Live immediately</span>
+                  </label>
+                )}
+                <Button type="submit" variant="primary" isLoading={grantingGift} className="w-full min-h-[42px]">
+                  <Crown className="w-3.5 h-3.5 mr-1.5" />
+                  <span>
+                    {giftTargetType === 'store' ? 'Activate Membership on Store' : 'Grant Membership'}
+                  </span>
+                </Button>
+              </div>
+            </div>
+          </form>
+        )}
 
         {/* Website KPI Metrics Grid */}
         {s && (
@@ -611,9 +841,16 @@ export default function SuperAdminPage() {
                             >
                               {st.approvalStatus}
                             </Badge>
-                            {st.ownerSubscription.active && (
+                            {st.ownerSubscription.active ? (
                               <span className="px-2 py-0.5 rounded-full bg-[#C8F53C] border border-[#0F0F0F] text-[10px] font-bold">
                                 {st.ownerSubscription.planName}
+                                {typeof st.ownerSubscription.daysRemaining === 'number' && st.ownerSubscription.daysRemaining > 0
+                                  ? ` (${st.ownerSubscription.daysRemaining}d left)`
+                                  : ''}
+                              </span>
+                            ) : (
+                              <span className="px-2 py-0.5 rounded-full bg-[#EDE9DE] border border-[#0F0F0F]/20 text-[10px] font-bold text-[#5E5C56]">
+                                No Membership
                               </span>
                             )}
                           </div>
@@ -663,6 +900,48 @@ export default function SuperAdminPage() {
                           <span>Open</span>
                           <ExternalLink className="w-3 h-3" />
                         </Link>
+
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          isLoading={busyId === `gift30-${st.id}`}
+                          onClick={() =>
+                            handlePatch(
+                              {
+                                action: 'grant_membership_by_target',
+                                targetType: 'store',
+                                tenantId: st.id,
+                                planId: 'monthly',
+                                activateStore: true,
+                              },
+                              `gift30-${st.id}`,
+                              `Gifted +30d Monthly plan to "${st.name}"`
+                            )
+                          }
+                        >
+                          <Crown className="w-3.5 h-3.5 mr-1" /> +30d Plan
+                        </Button>
+
+                        <Button
+                          size="sm"
+                          variant="primary"
+                          isLoading={busyId === `gift365-${st.id}`}
+                          onClick={() =>
+                            handlePatch(
+                              {
+                                action: 'grant_membership_by_target',
+                                targetType: 'store',
+                                tenantId: st.id,
+                                planId: 'yearly',
+                                activateStore: true,
+                              },
+                              `gift365-${st.id}`,
+                              `Gifted +365d Yearly plan to "${st.name}"`
+                            )
+                          }
+                        >
+                          <Crown className="w-3.5 h-3.5 mr-1" /> +365d Plan
+                        </Button>
 
                         <Button
                           size="sm"
