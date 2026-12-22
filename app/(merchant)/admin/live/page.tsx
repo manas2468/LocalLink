@@ -24,6 +24,7 @@ import { ExactLocationPicker } from '@/components/merchant/ExactLocationPicker';
 import { RazorpaySetupEditor, SingleModuleEditorCard } from '@/components/merchant/ModuleEditors';
 import { ExtractedCatalogItem } from '@/lib/services/catalog-ai';
 import { toast } from '@/stores/toastStore';
+import { useOnboardingStore } from '@/stores/onboardingStore';
 import { Addon, LoyaltyProgram, Order, Product, Resource, Review, Tenant, TenantModule } from '@/types';
 import {
   AlertTriangle,
@@ -135,6 +136,38 @@ export default function AdminLivePage() {
   const [editResUnit, setEditResUnit] = useState('hour');
   const [editResDesc, setEditResDesc] = useState('');
   const [addingItem, setAddingItem] = useState(false);
+  const [confirmDeleteStore, setConfirmDeleteStore] = useState(false);
+  const [deletingStore, setDeletingStore] = useState(false);
+
+  const handleDeleteStore = async () => {
+    if (!tenant) return;
+    setDeletingStore(true);
+    try {
+      const res = await fetch(
+        `/api/admin/store?kind=tenant&id=${encodeURIComponent(tenant.id)}&tenantId=${encodeURIComponent(tenant.id)}`,
+        { method: 'DELETE' }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(data.error || 'Could not delete store.');
+        return;
+      }
+      if (typeof window !== 'undefined') {
+        if (window.localStorage.getItem('locallink_last_slug') === tenant.slug) {
+          window.localStorage.removeItem('locallink_last_slug');
+          window.localStorage.removeItem('locallink_last_name');
+        }
+      }
+      useOnboardingStore.getState().resetOnboarding();
+      setConfirmDeleteStore(false);
+      toast.success('Storefront deleted. You can create a new store anytime.');
+      await loadStore();
+    } catch {
+      toast.error('Failed to delete store.');
+    } finally {
+      setDeletingStore(false);
+    }
+  };
 
   const loadStore = useCallback(async (slugOverride?: string) => {
     setLoading(true);
@@ -839,10 +872,18 @@ export default function AdminLivePage() {
               </b>
               . You don&apos;t have any stores linked to this account yet.
             </p>
+            {subscription?.active && (
+              <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C8F53C] border-[1.5px] border-[#0F0F0F] text-[11px] font-bold text-[#0F0F0F]">
+                Active Membership Ready — Launch Your Next Store Free
+              </div>
+            )}
           </div>
           <Button
             variant="primary"
-            onClick={() => router.push('/onboarding/identity')}
+            onClick={() => {
+              useOnboardingStore.getState().resetOnboarding();
+              router.push('/onboarding/identity');
+            }}
             className="w-full"
           >
             Launch Your First Store →
@@ -910,6 +951,17 @@ export default function AdminLivePage() {
                 title="Refresh store data"
               >
                 <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  useOnboardingStore.getState().resetOnboarding();
+                  router.push('/onboarding/identity');
+                }}
+                className="px-3 py-1.5 rounded-full border-[1.5px] border-[#0F0F0F] bg-[#C8F53C] hover:bg-[#b8e52e] text-[#0F0F0F] font-bold text-xs whitespace-nowrap shrink-0"
+                title="Create another storefront"
+              >
+                + New
               </button>
             </div>
           </div>
@@ -1452,6 +1504,51 @@ export default function AdminLivePage() {
               </Button>
             </div>
           </form>
+        )}
+
+        {activeTab === 'edit' && tenant && (
+          <div className="mt-6 bg-[#FFF5F5] border-[1.5px] border-[#DC2626] rounded-[24px] p-5 sm:p-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <h3 className="font-display font-bold text-base text-[#991B1B]">
+                  Danger Zone — Delete Storefront
+                </h3>
+                <p className="text-xs text-[#7F1D1D] mt-1 leading-relaxed">
+                  Permanently deletes <b className="text-[#0F0F0F]">{tenant.name}</b> along with its items,
+                  orders, bookings, and modules. Your active Snap Shopp membership stays attached to your
+                  account so you can immediately launch another store.
+                </p>
+              </div>
+              {!confirmDeleteStore ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteStore(true)}
+                  className="px-4 py-2.5 rounded-full bg-white border-[1.5px] border-[#DC2626] text-[#DC2626] hover:bg-[#FEE2E2] font-bold text-xs whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Delete This Store
+                </button>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    disabled={deletingStore}
+                    onClick={handleDeleteStore}
+                    className="px-4 py-2.5 rounded-full bg-[#DC2626] text-white border-[1.5px] border-[#0F0F0F] hover:bg-[#B91C1C] font-bold text-xs whitespace-nowrap disabled:opacity-60 cursor-pointer"
+                  >
+                    {deletingStore ? 'Deleting...' : 'Confirm Permanent Delete'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={deletingStore}
+                    onClick={() => setConfirmDeleteStore(false)}
+                    className="px-4 py-2.5 rounded-full bg-white text-[#0F0F0F] border-[1.5px] border-[#0F0F0F] hover:bg-[#EDE9DE] font-bold text-xs whitespace-nowrap disabled:opacity-60 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
         )}
 
         {/* TAB 3: SERVICES & PRODUCTS */}

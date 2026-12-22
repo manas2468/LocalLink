@@ -11,6 +11,7 @@ import {
   updateTenantApprovalInSource,
 } from '@/lib/services/supabase';
 import { normalizeTenantToDiscovery } from '@/lib/services/discovery';
+import { verifySuperAdminRequest } from '@/lib/services/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,7 +33,11 @@ const createSchema = z.object({
   minPriceInr: z.number().int().min(0).optional(),
 });
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const auth = verifySuperAdminRequest(req);
+  if (!auth.authorized) {
+    return NextResponse.json({ error: 'Admin authentication required' }, { status: 401 });
+  }
   const { tenants, source, supabaseError } = await listTenantsFromSource({
     includeUnapproved: true,
   });
@@ -61,6 +66,10 @@ export async function GET() {
 }
 
 export async function PATCH(req: NextRequest) {
+  const auth = verifySuperAdminRequest(req);
+  if (!auth.authorized) {
+    return NextResponse.json({ error: 'Admin authentication required' }, { status: 401 });
+  }
   try {
     const body = await req.json();
     const parsed = patchSchema.safeParse(body);
@@ -87,6 +96,10 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const auth = verifySuperAdminRequest(req);
+  if (!auth.authorized) {
+    return NextResponse.json({ error: 'Admin authentication required' }, { status: 401 });
+  }
   try {
     const body = await req.json();
     const parsed = createSchema.safeParse(body);

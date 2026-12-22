@@ -765,3 +765,64 @@ export async function verifyAndActivateMerchantSubscription(
     razorpayPaymentId: input.razorpayPaymentId,
   });
 }
+
+export function readSubscriptionStatusFromAppMeta(
+  appMeta: Record<string, any> | undefined | null
+): MerchantSubscriptionStatusView {
+  const rawSub = appMeta?.snapshopp_subscription as MerchantSubscriptionRecord | undefined;
+  const validSub = rawSub && verifySubscriptionRecordTag(rawSub) ? rawSub : null;
+  return toStatusView(validSub);
+}
+
+export async function grantManualMerchantSubscription(params: {
+  userId: string;
+  email?: string | null;
+  phone?: string | null;
+  planId: SubscriptionPlanId;
+}): Promise<MerchantSubscriptionStatusView> {
+  const plan = SUBSCRIPTION_PLANS[params.planId];
+  if (!plan) throw new Error('Invalid subscription plan.');
+
+  const sessionLike: SessionPayload = {
+    userId: params.userId,
+    email: params.email || undefined,
+    phone: params.phone || undefined,
+    role: 'merchant',
+    iat: Date.now(),
+  };
+
+  const userMeta = await readUserMeta(params.userId);
+  const currentExp =
+    userMeta.sub && isSubscriptionCurrentlyActive(userMeta.sub) ? userMeta.sub.expiresAt : null;
+
+  const grantSuffix = crypto.randomBytes(6).toString('hex');
+  return persistActivatedSubscriptionRecord(sessionLike, userMeta, currentExp, {
+    planId: plan.id,
+    razorpayOrderId: `admin_grant_${grantSuffix}`,
+    razorpayPaymentId: `admin_comp_${Date.now()}_${grantSuffix}`,
+  });
+}
+
+export async function revokeMerchantSubscription(userId: string): Promise<void> {
+  if (useLiveSupabase()) {
+    const client = getServiceRoleClient();
+    await client
+      .from('merchant_subscriptions')
+      .update({ status: 'cancelled', updated_at: new Date().toISOString() })
+      .eq('user_id', userId)
+      .then(() => null, () => null);
+
+    const existing = await readUserMeta(userId);
+    await client.auth.admin
+      .updateUserById(userId, {
+        app_metadata: {
+          ...existing.appMeta,
+          snapshopp_subscription: null,
+        },
+      })
+      .catch(() => null);
+  } else {
+    const mem = getSubMemState();
+    delete mem.subsByUser[userId];
+  }
+}

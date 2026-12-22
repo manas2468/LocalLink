@@ -77,6 +77,11 @@ export default function AdminApprovalsPage() {
     try {
       const res = await fetch('/api/admin/approvals');
       const data = await res.json();
+      if (res.status === 401 || res.status === 403) {
+        setStatusNote('Super Admin sign-in required. Redirecting to /admin...');
+        setItems([]);
+        return;
+      }
       if (res.ok) {
         setItems(data.items || []);
         setCounts(data.counts || { all: 0, pending: 0, approved: 0, rejected: 0 });
@@ -192,14 +197,22 @@ export default function AdminApprovalsPage() {
             Admin
           </span>
         </div>
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#F5F3EE]/30 hover:border-[#C8F53C] text-[11px] sm:text-xs font-semibold text-[#F5F3EE] hover:text-[#C8F53C] transition-colors shrink-0 whitespace-nowrap"
-        >
-          <span className="hidden sm:inline">View Public Site</span>
-          <span className="sm:hidden">Site</span>
-          <ExternalLink className="w-3 h-3" />
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/admin"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#C8F53C] text-[#0F0F0F] text-[11px] sm:text-xs font-bold shrink-0 whitespace-nowrap"
+          >
+            <span>Website Admin</span>
+          </Link>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#F5F3EE]/30 hover:border-[#C8F53C] text-[11px] sm:text-xs font-semibold text-[#F5F3EE] hover:text-[#C8F53C] transition-colors shrink-0 whitespace-nowrap"
+          >
+            <span className="hidden sm:inline">View Public Site</span>
+            <span className="sm:hidden">Site</span>
+            <ExternalLink className="w-3 h-3" />
+          </Link>
+        </div>
       </header>
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">

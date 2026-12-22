@@ -1160,7 +1160,23 @@ export async function DELETE(req: NextRequest) {
     const isDemo = process.env.NEXT_PUBLIC_DEMO_MODE !== 'false';
     const client = !isDemo && isSupabaseConfigured() ? getServiceRoleClient() : null;
 
-    if (kind === 'resource') {
+    if (kind === 'tenant') {
+      if (client) {
+        const { error } = await client.from('tenants').delete().eq('id', tenantId);
+        if (error) throw error;
+      }
+      demoDb.tenants = demoDb.tenants.filter((t) => t.id !== tenantId);
+      delete demoDb.tenantModules[tenantId];
+      delete demoDb.resources[tenantId];
+      delete demoDb.products[tenantId];
+      delete demoDb.addons[tenantId];
+      delete demoDb.orders[tenantId];
+      delete demoDb.reviews[tenantId];
+      delete demoDb.collections[tenantId];
+      delete demoDb.loyaltyPrograms[tenantId];
+      delete demoDb.queueTokens[tenantId];
+      return NextResponse.json({ success: true, deletedTenantId: tenantId });
+    } else if (kind === 'resource') {
       if (client) await client.from('resources').delete().eq('id', id).eq('tenant_id', tenantId);
       demoDb.resources[tenantId] = (demoDb.resources[tenantId] || []).filter((r) => r.id !== id);
     } else if (kind === 'product') {
