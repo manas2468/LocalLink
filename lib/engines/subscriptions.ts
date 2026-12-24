@@ -221,6 +221,12 @@ function normalizePricingConfig(raw: any): MembershipPricingConfig {
 }
 
 export async function getMembershipPricingConfig(forceFresh = false): Promise<MembershipPricingConfig> {
+  if (!useLiveSupabase()) {
+    const cfg = globalForSubs.__snapShoppPricingConfig || { ...DEFAULT_MEMBERSHIP_PRICING };
+    globalForSubs.__snapShoppPricingConfig = cfg;
+    return cfg;
+  }
+
   if (
     !forceFresh &&
     globalForSubs.__snapShoppPricingConfig &&
@@ -228,13 +234,6 @@ export async function getMembershipPricingConfig(forceFresh = false): Promise<Me
     Date.now() < globalForSubs.__snapShoppPricingCacheExp
   ) {
     return globalForSubs.__snapShoppPricingConfig;
-  }
-
-  if (!useLiveSupabase()) {
-    const cfg = globalForSubs.__snapShoppPricingConfig || { ...DEFAULT_MEMBERSHIP_PRICING };
-    globalForSubs.__snapShoppPricingConfig = cfg;
-    globalForSubs.__snapShoppPricingCacheExp = Date.now() + 30_000;
-    return cfg;
   }
 
   try {
@@ -296,7 +295,7 @@ export async function getMembershipPricingConfig(forceFresh = false): Promise<Me
 }
 
 export async function getDynamicSubscriptionPlans(
-  forceFresh = false
+  forceFresh = true
 ): Promise<Record<SubscriptionPlanId, SubscriptionPlanSpec>> {
   const cfg = await getMembershipPricingConfig(forceFresh);
   return buildSubscriptionPlansFromPricing(cfg);

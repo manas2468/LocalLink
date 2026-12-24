@@ -636,26 +636,28 @@ export default function SuperAdminPage() {
               </div>
             </div>
 
-            <div className="bg-[#D9D2FF] border-[1.5px] border-[#0F0F0F] rounded-[20px] p-3.5 sm:p-4 relative">
-              <button
-                type="button"
-                onClick={openPricingEditor}
-                title="Edit membership prices"
-                aria-label="Edit membership prices"
-                className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-white/80 hover:bg-[#C8F53C] border border-[#0F0F0F]/40 text-[10px] font-bold text-[#0F0F0F] inline-flex items-center gap-1 cursor-pointer"
-              >
-                <Pencil className="w-2.5 h-2.5" />
-                <span>Rates</span>
-              </button>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#0F0F0F]/80 flex items-center gap-1">
-                <IndianRupee className="w-3.5 h-3.5" />
-                <span>Plan Revenue</span>
+            <div className="bg-[#D9D2FF] border-[1.5px] border-[#0F0F0F] rounded-[20px] p-3.5 sm:p-4 flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-1.5">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#0F0F0F]/80 flex items-center gap-1 min-w-0">
+                  <IndianRupee className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">Earned Revenue</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={openPricingEditor}
+                  title="Edit membership prices"
+                  aria-label="Edit membership prices"
+                  className="px-2 py-0.5 rounded-full bg-white/85 hover:bg-[#C8F53C] border border-[#0F0F0F]/40 text-[10px] font-bold text-[#0F0F0F] inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                >
+                  <Pencil className="w-2.5 h-2.5" />
+                  <span>Rates</span>
+                </button>
               </div>
               <div className="font-display font-extrabold text-2xl sm:text-3xl mt-1">
                 ₹{s.subscriptionRevenueInr.toLocaleString('en-IN')}
               </div>
               <div className="text-[10px] font-semibold mt-1 text-[#0F0F0F]/80">
-                ₹{data?.pricingConfig?.monthlyPriceInr ?? 99}/mo • ₹{data?.pricingConfig?.yearlyPriceInr ?? 799}/yr
+                Rates: ₹{data?.pricingConfig?.monthlyPriceInr ?? 99}/mo • ₹{data?.pricingConfig?.yearlyPriceInr ?? 799}/yr
               </div>
             </div>
 
