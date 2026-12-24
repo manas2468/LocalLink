@@ -86,6 +86,10 @@ export default function AdminLivePage() {
     expiresAt: string | null;
     daysRemaining: number;
   } | null>(null);
+  const [planPrices, setPlanPrices] = useState<{ monthly: number; yearly: number }>({
+    monthly: 99,
+    yearly: 799,
+  });
   const [dataSource, setDataSource] = useState<string>('loading');
   const [loading, setLoading] = useState(true);
 
@@ -263,6 +267,16 @@ export default function AdminLivePage() {
     fetch('/api/storage/upload')
       .then((r) => (r.ok ? r.json() : null))
       .then((s) => s && setR2Status({ r2Configured: Boolean(s.r2Configured), activeProvider: s.activeProvider }))
+      .catch(() => {});
+    fetch('/api/subscriptions/status', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        const m = d?.plans?.find((p: any) => p.id === 'monthly')?.priceInr;
+        const y = d?.plans?.find((p: any) => p.id === 'yearly')?.priceInr;
+        if (typeof m === 'number' && typeof y === 'number') {
+          setPlanPrices({ monthly: m, yearly: y });
+        }
+      })
       .catch(() => {});
   }, [loadStore]);
 
@@ -1071,7 +1085,7 @@ export default function AdminLivePage() {
                 </span>
               ) : (
                 <span>
-                  No active website membership • Subscribe (₹99/mo or ₹799/yr) to create or go live
+                  No active website membership • Subscribe (₹{planPrices.monthly}/mo or ₹{planPrices.yearly}/yr) to create or go live
                 </span>
               )}
             </div>

@@ -6,9 +6,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSessionFromRequest } from '@/lib/services/auth-server';
 import {
+  getDynamicSubscriptionPlans,
   getMerchantSubscriptionStatus,
   getPlatformSubscriptionRazorpayCredentials,
-  SUBSCRIPTION_PLANS,
 } from '@/lib/engines/subscriptions';
 
 export const dynamic = 'force-dynamic';
@@ -17,7 +17,8 @@ export async function GET(req: NextRequest) {
   const session = getSessionFromRequest(req);
   const creds = getPlatformSubscriptionRazorpayCredentials();
 
-  const plans = [SUBSCRIPTION_PLANS.monthly, SUBSCRIPTION_PLANS.yearly];
+  const dynamicPlans = await getDynamicSubscriptionPlans();
+  const plans = [dynamicPlans.monthly, dynamicPlans.yearly];
 
   if (!session) {
     return NextResponse.json({

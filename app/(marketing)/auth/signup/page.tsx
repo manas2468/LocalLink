@@ -42,6 +42,8 @@ export default function SignupPage() {
   const [rawPhone, setRawPhone] = useState(phone || '');
   const [selectedCountry, setSelectedCountry] = useState(countryCode || '+91');
   const [nextTarget, setNextTarget] = useState('/subscribe?next=/onboarding/identity');
+  const [monthlyInr, setMonthlyInr] = useState(99);
+  const [yearlyInr, setYearlyInr] = useState(799);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -50,6 +52,15 @@ export default function SignupPage() {
         setNextTarget(p);
       }
     }
+    fetch('/api/subscriptions/status', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        const m = d?.plans?.find((p: any) => p.id === 'monthly')?.priceInr;
+        const y = d?.plans?.find((p: any) => p.id === 'yearly')?.priceInr;
+        if (typeof m === 'number') setMonthlyInr(m);
+        if (typeof y === 'number') setYearlyInr(y);
+      })
+      .catch(() => {});
   }, []);
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
@@ -254,7 +265,7 @@ export default function SignupPage() {
           Get a ready to use live site in just 67 seconds.
         </h1>
         <p className="text-xs text-[#55554F] font-medium">
-          Shop in a snap. Visiting customers browse FREE • Minimal Monthly (₹99) or Yearly (₹799) membership for store owners.
+          Shop in a snap. Visiting customers browse FREE • Minimal Monthly (₹{monthlyInr}) or Yearly (₹{yearlyInr}) membership for store owners.
         </p>
       </div>
 

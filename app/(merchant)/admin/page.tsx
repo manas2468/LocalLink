@@ -25,6 +25,7 @@ import {
   Lock,
   LogOut,
   PauseCircle,
+  Pencil,
   PlayCircle,
   RefreshCw,
   Search,
@@ -101,6 +102,14 @@ interface AdminOrderRow {
 interface PlatformDashboardData {
   source: string;
   adminEmail: string | null;
+  pricingConfig?: {
+    monthlyPriceInr: number;
+    yearlyPriceInr: number;
+    monthlyDurationDays: number;
+    yearlyDurationDays: number;
+    updatedAt: string | null;
+    updatedBy: string | null;
+  };
   summary: {
     totalStores: number;
     liveStores: number;
@@ -159,6 +168,14 @@ export default function SuperAdminPage() {
   const [giftActivateStore, setGiftActivateStore] = useState(true);
   const [grantingGift, setGrantingGift] = useState(false);
 
+  // Membership Pricing Adjustment modal state
+  const [showPricingModal, setShowPricingModal] = useState(false);
+  const [monthlyPriceInput, setMonthlyPriceInput] = useState('99');
+  const [yearlyPriceInput, setYearlyPriceInput] = useState('799');
+  const [monthlyDaysInput, setMonthlyDaysInput] = useState('30');
+  const [yearlyDaysInput, setYearlyDaysInput] = useState('365');
+  const [savingPricing, setSavingPricing] = useState(false);
+
   const loadDashboard = useCallback(async () => {
     setLoading(true);
     try {
@@ -185,6 +202,12 @@ export default function SuperAdminPage() {
         return;
       }
       setData(json);
+      if (json?.pricingConfig) {
+        setMonthlyPriceInput(String(json.pricingConfig.monthlyPriceInr ?? 99));
+        setYearlyPriceInput(String(json.pricingConfig.yearlyPriceInr ?? 799));
+        setMonthlyDaysInput(String(json.pricingConfig.monthlyDurationDays ?? 30));
+        setYearlyDaysInput(String(json.pricingConfig.yearlyDurationDays ?? 365));
+      }
     } catch {
       toast.error('Network error loading Super Admin panel');
     } finally {
@@ -297,6 +320,67 @@ export default function SuperAdminPage() {
       await loadDashboard();
     } finally {
       setGrantingGift(false);
+    }
+  };
+
+  const openPricingEditor = () => {
+    const cfg = data?.pricingConfig;
+    if (cfg) {
+      setMonthlyPriceInput(String(cfg.monthlyPriceInr));
+      setYearlyPriceInput(String(cfg.yearlyPriceInr));
+      setMonthlyDaysInput(String(cfg.monthlyDurationDays));
+      setYearlyDaysInput(String(cfg.yearlyDurationDays));
+    }
+    setShowPricingModal(true);
+  };
+
+  const handleSavePricing = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const monthlyPrice = Math.round(Number(monthlyPriceInput));
+    const yearlyPrice = Math.round(Number(yearlyPriceInput));
+    const monthlyDays = Math.round(Number(monthlyDaysInput));
+    const yearlyDays = Math.round(Number(yearlyDaysInput));
+
+    if (!Number.isFinite(monthlyPrice) || monthlyPrice < 1 || monthlyPrice > 50000) {
+      toast.error('Monthly price must be between ₹1 and ₹50,000.');
+      return;
+    }
+    if (!Number.isFinite(yearlyPrice) || yearlyPrice < 1 || yearlyPrice > 500000) {
+      toast.error('Yearly price must be between ₹1 and ₹500,000.');
+      return;
+    }
+    if (!Number.isFinite(monthlyDays) || monthlyDays < 1 || monthlyDays > 365) {
+      toast.error('Monthly duration must be between 1 and 365 days.');
+      return;
+    }
+    if (!Number.isFinite(yearlyDays) || yearlyDays < 1 || yearlyDays > 3650) {
+      toast.error('Yearly duration must be between 1 and 3650 days.');
+      return;
+    }
+
+    setSavingPricing(true);
+    try {
+      const res = await fetch('/api/admin/platform', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update_membership_pricing',
+          monthlyPriceInr: monthlyPrice,
+          yearlyPriceInr: yearlyPrice,
+          monthlyDurationDays: monthlyDays,
+          yearlyDurationDays: yearlyDays,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(json?.error || 'Could not update membership pricing.');
+        return;
+      }
+      toast.success(`Live membership prices updated to ₹${monthlyPrice}/mo & ₹${yearlyPrice}/yr!`);
+      setShowPricingModal(false);
+      await loadDashboard();
+    } finally {
+      setSavingPricing(false);
     }
   };
 
@@ -446,6 +530,15 @@ export default function SuperAdminPage() {
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
+            onClick={openPricingEditor}
+            className="p-2 rounded-full border border-[#F5F3EE]/30 hover:border-[#C8F53C] text-[#F5F3EE] hover:text-[#C8F53C] transition-colors cursor-pointer"
+            title="Adjust membership prices"
+            aria-label="Adjust membership prices"
+          >
+            <IndianRupee className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
             onClick={() => {
               setGiftTargetType('person');
               setShowGiftPanel(true);
@@ -543,7 +636,17 @@ export default function SuperAdminPage() {
               </div>
             </div>
 
-            <div className="bg-[#D9D2FF] border-[1.5px] border-[#0F0F0F] rounded-[20px] p-3.5 sm:p-4">
+            <div className="bg-[#D9D2FF] border-[1.5px] border-[#0F0F0F] rounded-[20px] p-3.5 sm:p-4 relative">
+              <button
+                type="button"
+                onClick={openPricingEditor}
+                title="Edit membership prices"
+                aria-label="Edit membership prices"
+                className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-white/80 hover:bg-[#C8F53C] border border-[#0F0F0F]/40 text-[10px] font-bold text-[#0F0F0F] inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Pencil className="w-2.5 h-2.5" />
+                <span>Rates</span>
+              </button>
               <div className="text-[10px] font-bold uppercase tracking-wider text-[#0F0F0F]/80 flex items-center gap-1">
                 <IndianRupee className="w-3.5 h-3.5" />
                 <span>Plan Revenue</span>
@@ -552,7 +655,7 @@ export default function SuperAdminPage() {
                 ₹{s.subscriptionRevenueInr.toLocaleString('en-IN')}
               </div>
               <div className="text-[10px] font-semibold mt-1 text-[#0F0F0F]/80">
-                Paid Razorpay memberships
+                ₹{data?.pricingConfig?.monthlyPriceInr ?? 99}/mo • ₹{data?.pricingConfig?.yearlyPriceInr ?? 799}/yr
               </div>
             </div>
 
@@ -1223,6 +1326,122 @@ export default function SuperAdminPage() {
               <span>
                 {giftTargetType === 'store' ? 'Activate on Store' : 'Grant Membership'}
               </span>
+            </Button>
+          </form>
+        </div>
+      )}
+
+      {/* Compact Adjust Membership Prices Modal */}
+      {showPricingModal && (
+        <div
+          className="fixed inset-0 z-50 bg-[#0F0F0F]/50 backdrop-blur-[2px] flex items-center justify-center p-4"
+          onClick={() => setShowPricingModal(false)}
+        >
+          <form
+            onSubmit={handleSavePricing}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-white border-[1.5px] border-[#0F0F0F] rounded-[24px] p-5 flex flex-col gap-4 shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-[#D9D2FF] border-[1.5px] border-[#0F0F0F] flex items-center justify-center shrink-0">
+                  <IndianRupee className="w-4 h-4 text-[#0F0F0F]" />
+                </div>
+                <div>
+                  <h2 className="font-display font-bold text-base text-[#0F0F0F]">
+                    Adjust Membership Prices
+                  </h2>
+                  <p className="text-[11px] text-[#5E5C56]">
+                    Updates live Razorpay checkout &amp; pricing across Snap Shopp immediately.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPricingModal(false)}
+                className="w-7 h-7 rounded-full border border-[#0F0F0F]/20 hover:bg-[#F5F3EE] flex items-center justify-center text-[#0F0F0F] cursor-pointer"
+                aria-label="Close"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-[#5E5C56] mb-1">
+                  Monthly Price (₹)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={50000}
+                  value={monthlyPriceInput}
+                  onChange={(e) => setMonthlyPriceInput(e.target.value)}
+                  className="w-full min-h-[40px] px-3.5 rounded-xl bg-[#F5F3EE] border-[1.5px] border-[#0F0F0F] text-sm font-bold outline-none focus:bg-white"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-[#5E5C56] mb-1">
+                  Monthly Days
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={365}
+                  value={monthlyDaysInput}
+                  onChange={(e) => setMonthlyDaysInput(e.target.value)}
+                  className="w-full min-h-[40px] px-3.5 rounded-xl bg-[#F5F3EE] border-[1.5px] border-[#0F0F0F] text-sm font-bold outline-none focus:bg-white"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-[#5E5C56] mb-1">
+                  Yearly Price (₹)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={500000}
+                  value={yearlyPriceInput}
+                  onChange={(e) => setYearlyPriceInput(e.target.value)}
+                  className="w-full min-h-[40px] px-3.5 rounded-xl bg-[#F5F3EE] border-[1.5px] border-[#0F0F0F] text-sm font-bold outline-none focus:bg-white"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-[#5E5C56] mb-1">
+                  Yearly Days
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={3650}
+                  value={yearlyDaysInput}
+                  onChange={(e) => setYearlyDaysInput(e.target.value)}
+                  className="w-full min-h-[40px] px-3.5 rounded-xl bg-[#F5F3EE] border-[1.5px] border-[#0F0F0F] text-sm font-bold outline-none focus:bg-white"
+                  required
+                />
+              </div>
+            </div>
+
+            {(() => {
+              const m = Math.max(1, Number(monthlyPriceInput) || 99);
+              const y = Math.max(1, Number(yearlyPriceInput) || 799);
+              const perMo = Math.max(1, Math.round(y / 12));
+              const diff = m * 12 - y;
+              return (
+                <div className="p-3 rounded-xl bg-[#F5F3EE] border border-[#0F0F0F]/15 text-[11px] text-[#0F0F0F] font-semibold">
+                  Yearly equals <b>~₹{perMo}/mo</b>
+                  {diff > 0 ? ` — merchants save ₹${diff} compared to 12 monthly renewals.` : '.'}
+                </div>
+              );
+            })()}
+
+            <Button type="submit" variant="primary" isLoading={savingPricing} className="w-full min-h-[42px]">
+              <IndianRupee className="w-3.5 h-3.5 mr-1" />
+              <span>Save Live Prices</span>
             </Button>
           </form>
         </div>

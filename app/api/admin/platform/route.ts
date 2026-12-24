@@ -13,11 +13,14 @@ import { listTenantsFromSource, updateTenantApprovalInSource } from '@/lib/servi
 import { verifySuperAdminRequest } from '@/lib/services/admin-auth';
 import { ensureSupabaseProfile, normalizePhone } from '@/lib/services/auth-server';
 import {
+  getDynamicSubscriptionPlans,
+  getMembershipPricingConfig,
   getPlatformSubscriptionRazorpayCredentials,
   grantManualMerchantSubscription,
   readSubscriptionStatusFromAppMeta,
   revokeMerchantSubscription,
   SUBSCRIPTION_PLANS,
+  updateMembershipPricingConfig,
 } from '@/lib/engines/subscriptions';
 import { Order, Product, Resource, Tenant } from '@/types';
 
@@ -56,6 +59,13 @@ const patchSchema = z.discriminatedUnion('action', [
     action: z.literal('revoke_membership'),
     userId: z.string().min(1),
   }),
+  z.object({
+    action: z.literal('update_membership_pricing'),
+    monthlyPriceInr: z.number().int().min(1).max(50000),
+    yearlyPriceInr: z.number().int().min(1).max(500000),
+    monthlyDurationDays: z.number().int().min(1).max(365).optional(),
+    yearlyDurationDays: z.number().int().min(1).max(3650).optional(),
+  }),
 ]);
 
 function formatPayoutLabel(provider: string | undefined): string {
@@ -86,7 +96,11 @@ export async function GET(req: NextRequest) {
   const useSupabase = !isDemo && isSupabaseConfigured();
   const demoDb = getDemoDatabase();
 
-  const { tenants, source } = await listTenantsFromSource({ includeUnapproved: true });
+  const [{ tenants, source }, pricingConfig, dynamicPlans] = await Promise.all([
+    listTenantsFromSource({ includeUnapproved: true }),
+    getMembershipPricingConfig(true),
+    getDynamicSubscriptionPlans(true),
+  ]);
 
   let allProducts: Product[] = [];
   let allResources: Resource[] = [];
@@ -220,6 +234,17 @@ export async function GET(req: NextRequest) {
     }
     const ownedList = Array.from(owned.values());
 
+    const amountInr =
+      metaSub.active && typeof metaSub.amountInr === 'number'
+        ? metaSub.amountInr
+        : tblSub?.amount_paise
+        ? Math.round(Number(tblSub.amount_paise) / 100)
+        : planId
+        ? dynamicPlans[planId as 'monthly' | 'yearly']?.priceInr ||
+          SUBSCRIPTION_PLANS[planId as 'monthly' | 'yearly']?.priceInr ||
+          0
+        : 0;
+
     return {
       userId: u.id,
       email: u.email || null,
@@ -234,7 +259,7 @@ export async function GET(req: NextRequest) {
         expiresAt: expiresAt || null,
         daysRemaining,
         paymentId: paymentId || null,
-        amountInr: planId ? SUBSCRIPTION_PLANS[planId as 'monthly' | 'yearly']?.priceInr || 0 : 0,
+        amountInr,
       },
     };
   });
@@ -354,6 +379,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     source,
     adminEmail: auth.adminEmail,
+    pricingConfig,
     summary,
     stores,
     merchants,
@@ -537,6 +563,22 @@ export async function PATCH(req: NextRequest) {
     if (data.action === 'revoke_membership') {
       await revokeMerchantSubscription(data.userId);
       return NextResponse.json({ success: true });
+    }
+
+    if (data.action === 'update_membership_pricing') {
+      const updatedPricing = await updateMembershipPricingConfig({
+        monthlyPriceInr: data.monthlyPriceInr,
+        yearlyPriceInr: data.yearlyPriceInr,
+        monthlyDurationDays: data.monthlyDurationDays,
+        yearlyDurationDays: data.yearlyDurationDays,
+        updatedBy: auth.adminEmail,
+      });
+      const updatedPlans = await getDynamicSubscriptionPlans(true);
+      return NextResponse.json({
+        success: true,
+        pricingConfig: updatedPricing,
+        plans: [updatedPlans.monthly, updatedPlans.yearly],
+      });
     }
 
     return NextResponse.json({ error: 'Unknown action' }, { status: 400 });

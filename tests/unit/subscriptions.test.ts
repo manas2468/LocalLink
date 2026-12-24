@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildSubscriptionPlansFromPricing,
   computeSubscriptionPeriod,
+  getDynamicSubscriptionPlans,
   getMerchantSubscriptionStatus,
   getPlatformSubscriptionRazorpayCredentials,
   grantManualMerchantSubscription,
@@ -8,6 +10,7 @@ import {
   signOrderIntegrityNote,
   signSubscriptionRecordTag,
   SUBSCRIPTION_PLANS,
+  updateMembershipPricingConfig,
   verifyOrderIntegrityNote,
   verifySubscriptionRecordTag,
 } from '@/lib/engines/subscriptions';
@@ -162,5 +165,41 @@ describe('Snap Shopp Merchant Subscriptions & Security', () => {
     });
     expect(byPhone.active).toBe(true);
     expect(byPhone.daysRemaining).toBe(45);
+  });
+
+  it('allows owner to adjust membership prices dynamically with paise and savings recomputation', async () => {
+    const custom = buildSubscriptionPlansFromPricing({
+      monthlyPriceInr: 149,
+      yearlyPriceInr: 1199,
+      monthlyDurationDays: 30,
+      yearlyDurationDays: 365,
+    });
+    expect(custom.monthly.priceInr).toBe(149);
+    expect(custom.monthly.amountPaise).toBe(14900);
+    expect(custom.yearly.priceInr).toBe(1199);
+    expect(custom.yearly.amountPaise).toBe(119900);
+    expect(custom.yearly.badge).toContain('~₹100/mo');
+
+    await updateMembershipPricingConfig({
+      monthlyPriceInr: 199,
+      yearlyPriceInr: 1499,
+      monthlyDurationDays: 30,
+      yearlyDurationDays: 365,
+      updatedBy: 'manaskhadke04@gmail.com',
+    });
+
+    const livePlans = await getDynamicSubscriptionPlans(true);
+    expect(livePlans.monthly.priceInr).toBe(199);
+    expect(livePlans.monthly.amountPaise).toBe(19900);
+    expect(livePlans.yearly.priceInr).toBe(1499);
+    expect(livePlans.yearly.amountPaise).toBe(149900);
+
+    // Restore default prices cleanly
+    await updateMembershipPricingConfig({
+      monthlyPriceInr: 99,
+      yearlyPriceInr: 799,
+      monthlyDurationDays: 30,
+      yearlyDurationDays: 365,
+    });
   });
 });

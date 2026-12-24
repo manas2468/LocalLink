@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Laptop, Smartphone, Sparkles } from 'lucide-react';
@@ -8,6 +8,22 @@ import { SnapShoppLogo } from '@/components/shared/SnapShoppLogo';
 
 export function LandingFooter() {
   const router = useRouter();
+  const [monthlyInr, setMonthlyInr] = useState(99);
+  const [yearlyInr, setYearlyInr] = useState(799);
+
+  useEffect(() => {
+    fetch('/api/subscriptions/status', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        const m = d?.plans?.find((p: any) => p.id === 'monthly')?.priceInr;
+        const y = d?.plans?.find((p: any) => p.id === 'yearly')?.priceInr;
+        if (typeof m === 'number') setMonthlyInr(m);
+        if (typeof y === 'number') setYearlyInr(y);
+      })
+      .catch(() => {});
+  }, []);
+
+  const yearlyPerMonth = Math.max(1, Math.round(yearlyInr / 12));
 
   return (
     <>
@@ -24,7 +40,7 @@ export function LandingFooter() {
                 Own a local business?
               </h2>
               <p className="text-sm sm:text-base text-[#CFCDC6] leading-relaxed">
-                Get a ready to use live site in just 67 seconds — starting at just ₹99/month or ₹799/year (~₹67/mo). Free forever for visiting customers.
+                Get a ready to use live site in just 67 seconds — starting at just ₹{monthlyInr}/month or ₹{yearlyInr}/year (~₹{yearlyPerMonth}/mo). Free forever for visiting customers.
               </p>
             </div>
 
@@ -68,7 +84,7 @@ export function LandingFooter() {
                 <li><a href="#directory" className="hover:text-[#0F0F0F] transition-colors">Explore Local Shops</a></li>
                 <li><a href="#ai-finder" className="hover:text-[#0F0F0F] transition-colors">AI Local Finder</a></li>
                 <li><a href="#map" className="hover:text-[#0F0F0F] transition-colors">Nearby Map &amp; Directions</a></li>
-                <li><Link href="/subscribe" className="hover:text-[#0F0F0F] transition-colors">Membership Plans (₹99/mo)</Link></li>
+                <li><Link href="/subscribe" className="hover:text-[#0F0F0F] transition-colors">Membership Plans (₹{monthlyInr}/mo)</Link></li>
                 <li><Link href="/onboarding/identity" className="hover:text-[#0F0F0F] transition-colors">Launch Your Shop</Link></li>
                 <li><Link href="/admin/live" className="hover:text-[#0F0F0F] transition-colors">Merchant Dashboard</Link></li>
               </ul>

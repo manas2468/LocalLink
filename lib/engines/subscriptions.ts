@@ -13,7 +13,8 @@
 
 import crypto from 'crypto';
 import { getServiceRoleClient, isSupabaseConfigured } from '@/lib/supabase/client';
-import { SessionPayload } from '@/lib/services/auth-server';
+import { ensureSupabaseProfile, SessionPayload } from '@/lib/services/auth-server';
+import { getPlatformAdminEmails } from '@/lib/services/admin-auth';
 import { verifyRazorpaySignature } from './payment';
 
 export type SubscriptionPlanId = 'monthly' | 'yearly';
@@ -65,6 +66,79 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionPlanId, SubscriptionPlanSpec
   },
 };
 
+export interface MembershipPricingConfig {
+  monthlyPriceInr: number;
+  yearlyPriceInr: number;
+  monthlyDurationDays: number;
+  yearlyDurationDays: number;
+  updatedAt: string | null;
+  updatedBy: string | null;
+}
+
+export const DEFAULT_MEMBERSHIP_PRICING: MembershipPricingConfig = {
+  monthlyPriceInr: 99,
+  yearlyPriceInr: 799,
+  monthlyDurationDays: 30,
+  yearlyDurationDays: 365,
+  updatedAt: null,
+  updatedBy: null,
+};
+
+export function buildSubscriptionPlansFromPricing(
+  pricing: Partial<MembershipPricingConfig>
+): Record<SubscriptionPlanId, SubscriptionPlanSpec> {
+  const monthlyPriceInr =
+    typeof pricing.monthlyPriceInr === 'number' && Number.isFinite(pricing.monthlyPriceInr)
+      ? Math.max(1, Math.min(50000, Math.round(pricing.monthlyPriceInr)))
+      : DEFAULT_MEMBERSHIP_PRICING.monthlyPriceInr;
+  const yearlyPriceInr =
+    typeof pricing.yearlyPriceInr === 'number' && Number.isFinite(pricing.yearlyPriceInr)
+      ? Math.max(1, Math.min(500000, Math.round(pricing.yearlyPriceInr)))
+      : DEFAULT_MEMBERSHIP_PRICING.yearlyPriceInr;
+  const monthlyDurationDays =
+    typeof pricing.monthlyDurationDays === 'number' && Number.isFinite(pricing.monthlyDurationDays)
+      ? Math.max(1, Math.min(365, Math.round(pricing.monthlyDurationDays)))
+      : DEFAULT_MEMBERSHIP_PRICING.monthlyDurationDays;
+  const yearlyDurationDays =
+    typeof pricing.yearlyDurationDays === 'number' && Number.isFinite(pricing.yearlyDurationDays)
+      ? Math.max(1, Math.min(3650, Math.round(pricing.yearlyDurationDays)))
+      : DEFAULT_MEMBERSHIP_PRICING.yearlyDurationDays;
+
+  const monthlyEquiv = Math.max(1, Math.round(yearlyPriceInr / 12));
+  const annualSavings = monthlyPriceInr * 12 - yearlyPriceInr;
+  const yearlySubtitle =
+    annualSavings > 0
+      ? `Full ${yearlyDurationDays} days access — save ₹${annualSavings} compared to monthly.`
+      : `Full ${yearlyDurationDays} days access with zero renewals hassle.`;
+
+  return {
+    monthly: {
+      ...SUBSCRIPTION_PLANS.monthly,
+      priceInr: monthlyPriceInr,
+      amountPaise: monthlyPriceInr * 100,
+      durationDays: monthlyDurationDays,
+      subtitle:
+        monthlyDurationDays === 30
+          ? SUBSCRIPTION_PLANS.monthly.subtitle
+          : `Full ${monthlyDurationDays} days access to launch and run a live store.`,
+    },
+    yearly: {
+      ...SUBSCRIPTION_PLANS.yearly,
+      priceInr: yearlyPriceInr,
+      amountPaise: yearlyPriceInr * 100,
+      durationDays: yearlyDurationDays,
+      badge: `Best Value • ~₹${monthlyEquiv}/mo`,
+      subtitle: yearlySubtitle,
+      features: [
+        `All Monthly features unlocked for ${yearlyDurationDays} days`,
+        `Equivalent to just ~₹${monthlyEquiv}/month with zero renewals hassle`,
+        'Priority storefront badge in neighborhood search',
+        '0% platform commission for the entire year',
+      ],
+    },
+  };
+}
+
 export interface MerchantSubscriptionRecord {
   id: string;
   userId: string;
@@ -91,6 +165,7 @@ export interface MerchantSubscriptionStatusView {
   expiresAt: string | null;
   daysRemaining: number;
   paymentId?: string | null;
+  amountInr?: number;
 }
 
 interface PendingOrderIntent {
@@ -106,6 +181,9 @@ const globalForSubs = globalThis as unknown as {
   __snapShoppSubsByUser?: Record<string, MerchantSubscriptionRecord>;
   __snapShoppPendingSubIntents?: Record<string, PendingOrderIntent>;
   __snapShoppUsedSubPayments?: Record<string, string>;
+  __snapShoppPricingConfig?: MembershipPricingConfig;
+  __snapShoppPricingCacheExp?: number;
+  __snapShoppOwnerUserId?: string;
 };
 
 function getSubMemState() {
@@ -117,6 +195,172 @@ function getSubMemState() {
     intents: globalForSubs.__snapShoppPendingSubIntents,
     usedPayments: globalForSubs.__snapShoppUsedSubPayments,
   };
+}
+
+function normalizePricingConfig(raw: any): MembershipPricingConfig {
+  return {
+    monthlyPriceInr:
+      typeof raw?.monthlyPriceInr === 'number' && Number.isFinite(raw.monthlyPriceInr)
+        ? Math.max(1, Math.min(50000, Math.round(raw.monthlyPriceInr)))
+        : DEFAULT_MEMBERSHIP_PRICING.monthlyPriceInr,
+    yearlyPriceInr:
+      typeof raw?.yearlyPriceInr === 'number' && Number.isFinite(raw.yearlyPriceInr)
+        ? Math.max(1, Math.min(500000, Math.round(raw.yearlyPriceInr)))
+        : DEFAULT_MEMBERSHIP_PRICING.yearlyPriceInr,
+    monthlyDurationDays:
+      typeof raw?.monthlyDurationDays === 'number' && Number.isFinite(raw.monthlyDurationDays)
+        ? Math.max(1, Math.min(365, Math.round(raw.monthlyDurationDays)))
+        : DEFAULT_MEMBERSHIP_PRICING.monthlyDurationDays,
+    yearlyDurationDays:
+      typeof raw?.yearlyDurationDays === 'number' && Number.isFinite(raw.yearlyDurationDays)
+        ? Math.max(1, Math.min(3650, Math.round(raw.yearlyDurationDays)))
+        : DEFAULT_MEMBERSHIP_PRICING.yearlyDurationDays,
+    updatedAt: typeof raw?.updatedAt === 'string' ? raw.updatedAt : null,
+    updatedBy: typeof raw?.updatedBy === 'string' ? raw.updatedBy : null,
+  };
+}
+
+export async function getMembershipPricingConfig(forceFresh = false): Promise<MembershipPricingConfig> {
+  if (
+    !forceFresh &&
+    globalForSubs.__snapShoppPricingConfig &&
+    globalForSubs.__snapShoppPricingCacheExp &&
+    Date.now() < globalForSubs.__snapShoppPricingCacheExp
+  ) {
+    return globalForSubs.__snapShoppPricingConfig;
+  }
+
+  if (!useLiveSupabase()) {
+    const cfg = globalForSubs.__snapShoppPricingConfig || { ...DEFAULT_MEMBERSHIP_PRICING };
+    globalForSubs.__snapShoppPricingConfig = cfg;
+    globalForSubs.__snapShoppPricingCacheExp = Date.now() + 30_000;
+    return cfg;
+  }
+
+  try {
+    const client = getServiceRoleClient();
+
+    // 1. Check platform_settings table if present
+    const { data: settingRow, error: tblErr } = await client
+      .from('platform_settings')
+      .select('value, updated_at, updated_by')
+      .eq('key', 'membership_pricing')
+      .maybeSingle();
+
+    if (!tblErr && settingRow?.value) {
+      const cfg = normalizePricingConfig({
+        ...(settingRow.value as Record<string, any>),
+        updatedAt: settingRow.updated_at || (settingRow.value as any)?.updatedAt,
+        updatedBy: settingRow.updated_by || (settingRow.value as any)?.updatedBy,
+      });
+      globalForSubs.__snapShoppPricingConfig = cfg;
+      globalForSubs.__snapShoppPricingCacheExp = Date.now() + 30_000;
+      return cfg;
+    }
+
+    // 2. Check Website Owner auth.users app_metadata (zero-migration persistent storage)
+    let ownerId = globalForSubs.__snapShoppOwnerUserId;
+    if (!ownerId) {
+      const ownerEmail = (getPlatformAdminEmails()[0] || 'manaskhadke04@gmail.com').toLowerCase();
+      const { data: usersData } = await client.auth.admin.listUsers({ page: 1, perPage: 200 });
+      const found = usersData?.users?.find((u) => u.email?.toLowerCase() === ownerEmail);
+      if (found?.id) {
+        ownerId = found.id;
+        globalForSubs.__snapShoppOwnerUserId = ownerId;
+        const metaPricing = found.app_metadata?.snapshopp_plan_pricing;
+        if (metaPricing && typeof metaPricing === 'object') {
+          const cfg = normalizePricingConfig(metaPricing);
+          globalForSubs.__snapShoppPricingConfig = cfg;
+          globalForSubs.__snapShoppPricingCacheExp = Date.now() + 30_000;
+          return cfg;
+        }
+      }
+    } else {
+      const { data: userData } = await client.auth.admin.getUserById(ownerId);
+      const metaPricing = userData?.user?.app_metadata?.snapshopp_plan_pricing;
+      if (metaPricing && typeof metaPricing === 'object') {
+        const cfg = normalizePricingConfig(metaPricing);
+        globalForSubs.__snapShoppPricingConfig = cfg;
+        globalForSubs.__snapShoppPricingCacheExp = Date.now() + 30_000;
+        return cfg;
+      }
+    }
+  } catch {
+    // Fall through cleanly to cached/default pricing
+  }
+
+  const fallback = globalForSubs.__snapShoppPricingConfig || { ...DEFAULT_MEMBERSHIP_PRICING };
+  globalForSubs.__snapShoppPricingConfig = fallback;
+  globalForSubs.__snapShoppPricingCacheExp = Date.now() + 15_000;
+  return fallback;
+}
+
+export async function getDynamicSubscriptionPlans(
+  forceFresh = false
+): Promise<Record<SubscriptionPlanId, SubscriptionPlanSpec>> {
+  const cfg = await getMembershipPricingConfig(forceFresh);
+  return buildSubscriptionPlansFromPricing(cfg);
+}
+
+export async function updateMembershipPricingConfig(params: {
+  monthlyPriceInr: number;
+  yearlyPriceInr: number;
+  monthlyDurationDays?: number;
+  yearlyDurationDays?: number;
+  updatedBy?: string | null;
+}): Promise<MembershipPricingConfig> {
+  const nowIso = new Date().toISOString();
+  const next = normalizePricingConfig({
+    monthlyPriceInr: params.monthlyPriceInr,
+    yearlyPriceInr: params.yearlyPriceInr,
+    monthlyDurationDays: params.monthlyDurationDays ?? DEFAULT_MEMBERSHIP_PRICING.monthlyDurationDays,
+    yearlyDurationDays: params.yearlyDurationDays ?? DEFAULT_MEMBERSHIP_PRICING.yearlyDurationDays,
+    updatedAt: nowIso,
+    updatedBy: params.updatedBy || getPlatformAdminEmails()[0] || 'owner',
+  });
+
+  globalForSubs.__snapShoppPricingConfig = next;
+  globalForSubs.__snapShoppPricingCacheExp = Date.now() + 30_000;
+
+  if (useLiveSupabase()) {
+    const client = getServiceRoleClient();
+
+    // Persist in platform_settings if table exists
+    await client
+      .from('platform_settings')
+      .upsert(
+        {
+          key: 'membership_pricing',
+          value: next,
+          updated_by: next.updatedBy,
+          updated_at: nowIso,
+        },
+        { onConflict: 'key' }
+      )
+      .then(() => null, () => null);
+
+    // Also persist on Website Owner auth user app_metadata so it survives cold starts without manual SQL migration
+    const ownerEmail = (getPlatformAdminEmails()[0] || 'manaskhadke04@gmail.com').toLowerCase();
+    const ensured = await ensureSupabaseProfile({
+      existingUserId: globalForSubs.__snapShoppOwnerUserId,
+      email: ownerEmail,
+    });
+    if (ensured.source === 'supabase' && ensured.userId) {
+      globalForSubs.__snapShoppOwnerUserId = ensured.userId;
+      const existing = await readUserMeta(ensured.userId);
+      const { error: metaErr } = await client.auth.admin.updateUserById(ensured.userId, {
+        app_metadata: {
+          ...existing.appMeta,
+          snapshopp_plan_pricing: next,
+        },
+      });
+      if (metaErr) {
+        throw new Error('Could not persist membership pricing to Supabase.');
+      }
+    }
+  }
+
+  return next;
 }
 
 function getSubscriptionIntegritySecret(): string {
@@ -251,6 +495,7 @@ function toStatusView(
     expiresAt: sub.expiresAt,
     daysRemaining: active ? Math.ceil(msLeft / (1000 * 60 * 60 * 24)) : 0,
     paymentId: sub.razorpayPaymentId || null,
+    amountInr: typeof sub.amountPaise === 'number' ? Math.round(sub.amountPaise / 100) : undefined,
   };
 }
 
@@ -310,15 +555,29 @@ async function persistActivatedSubscriptionRecord(
     planId: SubscriptionPlanId;
     razorpayOrderId: string;
     razorpayPaymentId: string;
+    amountPaise?: number;
+    durationDays?: number;
     customDays?: number;
   }
 ): Promise<MerchantSubscriptionStatusView> {
-  const plan = SUBSCRIPTION_PLANS[input.planId];
+  const dynamicPlans = await getDynamicSubscriptionPlans();
+  const plan = dynamicPlans[input.planId] || SUBSCRIPTION_PLANS[input.planId];
+  const effectiveDuration =
+    typeof input.customDays === 'number' && Number.isFinite(input.customDays) && input.customDays >= 1
+      ? input.customDays
+      : typeof input.durationDays === 'number' && Number.isFinite(input.durationDays) && input.durationDays >= 1
+      ? input.durationDays
+      : plan.durationDays;
+  const effectiveAmountPaise =
+    typeof input.amountPaise === 'number' && Number.isFinite(input.amountPaise) && input.amountPaise >= 100
+      ? Math.round(input.amountPaise)
+      : plan.amountPaise;
+
   const { startsAt, expiresAt } = computeSubscriptionPeriod(
     plan.id,
     existingExpiresAt,
     new Date(),
-    input.customDays
+    effectiveDuration
   );
   const customLabel =
     typeof input.customDays === 'number' && Number.isFinite(input.customDays) && input.customDays >= 1
@@ -333,7 +592,7 @@ async function persistActivatedSubscriptionRecord(
     planId: plan.id,
     planName: customLabel,
     status: 'active',
-    amountPaise: plan.amountPaise,
+    amountPaise: effectiveAmountPaise,
     currency: 'INR',
     razorpayOrderId: input.razorpayOrderId,
     razorpayPaymentId: input.razorpayPaymentId,
@@ -353,7 +612,7 @@ async function persistActivatedSubscriptionRecord(
       phone: session.phone || null,
       plan_id: plan.id,
       status: 'active',
-      amount_paise: plan.amountPaise,
+      amount_paise: effectiveAmountPaise,
       currency: 'INR',
       razorpay_order_id: input.razorpayOrderId,
       razorpay_payment_id: input.razorpayPaymentId,
@@ -420,10 +679,14 @@ async function syncPendingSubscriptionIfPaid(
     const orderJson = await orderRes.json();
     const paysJson = await paysRes.json();
     const notes = orderJson?.notes || {};
-    const plan = SUBSCRIPTION_PLANS[pending.planId];
+    const dynamicPlans = await getDynamicSubscriptionPlans();
+    const plan = dynamicPlans[pending.planId] || SUBSCRIPTION_PLANS[pending.planId];
     if (!plan) return null;
 
+    const expectedAmountPaise = Number(orderJson.amount || pending.amountPaise || plan.amountPaise);
     if (
+      !Number.isFinite(expectedAmountPaise) ||
+      expectedAmountPaise < 100 ||
       notes.scope !== 'snapshopp_membership' ||
       String(notes.snapshopp_user_id || '') !== session.userId ||
       String(notes.plan_id || '') !== plan.id ||
@@ -431,7 +694,7 @@ async function syncPendingSubscriptionIfPaid(
         {
           userId: session.userId,
           planId: plan.id,
-          amountPaise: plan.amountPaise,
+          amountPaise: expectedAmountPaise,
           nonce: String(notes.nonce || ''),
         },
         String(notes.integrity_sig || '')
@@ -445,7 +708,7 @@ async function syncPendingSubscriptionIfPaid(
       (p: any) =>
         p?.order_id === pending.razorpayOrderId &&
         p?.currency === 'INR' &&
-        Number(p?.amount) >= plan.amountPaise &&
+        Number(p?.amount) >= expectedAmountPaise &&
         ['captured', 'authorized'].includes(String(p?.status || '').toLowerCase()) &&
         !userMeta.usedPayments[String(p?.id || '')]
     );
@@ -462,7 +725,7 @@ async function syncPendingSubscriptionIfPaid(
             Authorization: `Basic ${authHeader}`,
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ amount: plan.amountPaise, currency: 'INR' }),
+          body: JSON.stringify({ amount: expectedAmountPaise, currency: 'INR' }),
         }
       );
       const capJson = await capRes.json().catch(() => null);
@@ -479,6 +742,8 @@ async function syncPendingSubscriptionIfPaid(
       planId: plan.id,
       razorpayOrderId: pending.razorpayOrderId,
       razorpayPaymentId: String(candidate.id),
+      amountPaise: expectedAmountPaise,
+      durationDays: plan.durationDays,
     });
   } catch {
     return null;
@@ -597,7 +862,8 @@ export async function createMerchantSubscriptionOrder(
   keyId: string;
   plan: SubscriptionPlanSpec;
 }> {
-  const plan = SUBSCRIPTION_PLANS[planId];
+  const dynamicPlans = await getDynamicSubscriptionPlans(true);
+  const plan = dynamicPlans[planId];
   if (!plan) {
     throw new Error('Invalid subscription plan selected.');
   }
@@ -700,7 +966,8 @@ export async function verifyAndActivateMerchantSubscription(
     razorpaySignature: string;
   }
 ): Promise<MerchantSubscriptionStatusView> {
-  const plan = SUBSCRIPTION_PLANS[input.planId];
+  const dynamicPlans = await getDynamicSubscriptionPlans();
+  const plan = dynamicPlans[input.planId] || SUBSCRIPTION_PLANS[input.planId];
   if (!plan) {
     throw new Error('Invalid subscription plan.');
   }
@@ -770,9 +1037,12 @@ export async function verifyAndActivateMerchantSubscription(
   const orderJson = await orderRes.json();
   const payJson = await payRes.json();
   const notes = orderJson?.notes || {};
+  const lockedOrderAmount = Number(orderJson.amount);
 
-  // Verify Order integrity HMAC, owner binding, plan, and exact server-set price
+  // Verify Order integrity HMAC, owner binding, plan, and exact server-set price locked at checkout creation
   if (
+    !Number.isFinite(lockedOrderAmount) ||
+    lockedOrderAmount < 100 ||
     notes.scope !== 'snapshopp_membership' ||
     String(notes.snapshopp_user_id || '') !== session.userId ||
     String(notes.plan_id || '') !== plan.id ||
@@ -780,7 +1050,7 @@ export async function verifyAndActivateMerchantSubscription(
       {
         userId: session.userId,
         planId: plan.id,
-        amountPaise: plan.amountPaise,
+        amountPaise: lockedOrderAmount,
         nonce: String(notes.nonce || ''),
       },
       String(notes.integrity_sig || '')
@@ -789,14 +1059,14 @@ export async function verifyAndActivateMerchantSubscription(
     throw new Error('Subscription order ownership or plan integrity check failed.');
   }
 
-  if (Number(orderJson.amount) !== plan.amountPaise || orderJson.currency !== 'INR') {
-    throw new Error('Order amount mismatch detected.');
+  if (orderJson.currency !== 'INR') {
+    throw new Error('Order currency mismatch detected.');
   }
 
   if (
     payJson.order_id !== input.razorpayOrderId ||
     payJson.currency !== 'INR' ||
-    Number(payJson.amount) < plan.amountPaise
+    Number(payJson.amount) < lockedOrderAmount
   ) {
     throw new Error('Payment amount or order binding mismatch.');
   }
@@ -812,7 +1082,7 @@ export async function verifyAndActivateMerchantSubscription(
           Authorization: `Basic ${authHeader}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ amount: plan.amountPaise, currency: 'INR' }),
+        body: JSON.stringify({ amount: lockedOrderAmount, currency: 'INR' }),
       }
     );
     const capJson = await capRes.json().catch(() => null);
@@ -832,6 +1102,8 @@ export async function verifyAndActivateMerchantSubscription(
     planId: plan.id,
     razorpayOrderId: input.razorpayOrderId,
     razorpayPaymentId: input.razorpayPaymentId,
+    amountPaise: lockedOrderAmount,
+    durationDays: plan.durationDays,
   });
 }
 
@@ -850,7 +1122,8 @@ export async function grantManualMerchantSubscription(params: {
   planId: SubscriptionPlanId;
   customDays?: number;
 }): Promise<MerchantSubscriptionStatusView> {
-  const plan = SUBSCRIPTION_PLANS[params.planId];
+  const dynamicPlans = await getDynamicSubscriptionPlans();
+  const plan = dynamicPlans[params.planId] || SUBSCRIPTION_PLANS[params.planId];
   if (!plan) throw new Error('Invalid subscription plan.');
 
   const sessionLike: SessionPayload = {
